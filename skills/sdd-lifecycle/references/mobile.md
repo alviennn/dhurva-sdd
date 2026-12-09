@@ -16,8 +16,10 @@ Use [UI design system](./ui-design-system.md) for shared roles and platform mapp
 - **Full State Coverage:** `loading` (skeleton/shimmer), `empty`, `offline`, `error` (with retry), `permission-denied`, and `pull-to-refresh`.
 
 ## 3. Bolt Verification Gates (Stage 3)
-1. **Build & Static Analysis:** Clean debug/release compilation, linter/analyzer, and typecheck for both target platforms.
+1. **Build & Static Analysis:** Clean debug/release compilation, linter/analyzer, and typecheck for each supported target platform.
 2. **Tests:** Unit tests for state/domain logic, widget/component tests, and E2E smoke flows (onboarding, auth, core task, offline recovery).
 3. **Device / Emulator QA:** Verify on small and large screen viewports, light/dark mode (if supported), keyboard open/close, rotation/safe-area insets, and cold restart.
-4. **Performance & Security:** Smooth 60/120fps scrolling (no main-thread jank), memory/image caching hygiene, secrets kept off-device (never hardcoded in APK/IPA), secure token storage (Keychain/EncryptedSharedPreferences), certificate/API TLS enforcement.
+4. **Performance & Security:** Frame timing measured against the agreed device and refresh-rate budget, memory/image caching hygiene, secrets kept off-device (never hardcoded in APK/IPA), secure token storage (Keychain/EncryptedSharedPreferences), certificate/API TLS enforcement.
 5. **Store Readiness (for Stage 4):** App icons/splash screens, privacy nutrition labels / Data Safety form, signed release build (`.aab` / `.ipa`), crash reporting (Crashlytics/Sentry), and staged rollout / OTA rollback plan.
+
+Select device, assistive-technology, and security checks from the [platform and MASVS references](./standards.md).

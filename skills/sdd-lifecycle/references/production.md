@@ -22,3 +22,5 @@ Load this checklist before staging sign-off, production deployment, or app store
 2. **Deploy / Release:** Execute the approved deployment (prefer canary/staged rollout when supported).
 3. **Post-Deploy Smoke Test:** Verify critical user journeys, healthchecks, logs, and error rates in production immediately after release.
 4. **Living Vault Closure:** Record release version/tag, timestamp, smoke-test results, and any known follow-up items in `docs/vault/RELEASE.md`.
+
+Record the selected [secure delivery and domain references](./standards.md), release revision, checks performed, unresolved limits, and rollback owner.

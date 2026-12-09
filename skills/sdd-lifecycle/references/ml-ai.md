@@ -23,3 +23,5 @@ Before training a model or wiring prompts, lock these facts in `MODEL_SPEC.md`:
 ## 4. ML/AI Production Operations (for Stage 4)
 - **Rollout:** Shadow mode → Canary (e.g. 5% → 25% → 100%) with instant rollback to previous model/prompt version or heuristic fallback.
 - **Monitoring:** Track input data drift, output distribution/confidence drift, online eval scores, latency, token spend, and user feedback loops.
+
+At Gate 2 define dataset revision, per-slice acceptance thresholds, fallback owner, and release intervention triggers. Select relevant [AI RMF and ML engineering checks](./standards.md).

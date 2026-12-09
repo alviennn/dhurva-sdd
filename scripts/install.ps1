@@ -9,6 +9,16 @@ $RepoRoot = Split-Path -Parent $PSScriptRoot
 $GlobalRuleSrc = Join-Path $RepoRoot "rules\GLOBAL_SDD.md"
 $SkillSrc = Join-Path $RepoRoot "skills\sdd-lifecycle"
 
+function Install-Rule($Source, $Destination) {
+  if (Test-Path -LiteralPath $Destination) {
+    if ((Get-FileHash -LiteralPath $Source).Hash -ne (Get-FileHash -LiteralPath $Destination).Hash) {
+      Write-Host "[KEEP] Review existing $Destination against $Source"
+    }
+    return
+  }
+  [System.IO.File]::Copy($Source, $Destination, $false)
+}
+
 function Install-AgentTarget {
   param(
     [string]$Name,
@@ -20,7 +30,7 @@ function Install-AgentTarget {
   New-Item -ItemType Directory -Force -Path $ruleDir | Out-Null
   New-Item -ItemType Directory -Force -Path $SkillDest | Out-Null
 
-  Copy-Item -Force $GlobalRuleSrc $RuleDest
+  Install-Rule $GlobalRuleSrc $RuleDest
   Copy-Item -Recurse -Force (Join-Path $SkillSrc "*") $SkillDest
   Write-Host "[OK] Installed SDD for $Name"
   Write-Host "     Rule  : $RuleDest"
@@ -46,18 +56,17 @@ if ($Target -eq "codex" -or $Target -eq "all") {
 }
 
 if ($Project -ne "") {
+  $Project = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Project)
   New-Item -ItemType Directory -Force -Path $Project | Out-Null
   New-Item -ItemType Directory -Force -Path (Join-Path $Project "docs\vault") | Out-Null
   New-Item -ItemType Directory -Force -Path (Join-Path $Project ".cursor\rules") | Out-Null
   New-Item -ItemType Directory -Force -Path (Join-Path $Project ".github") | Out-Null
 
   $agentsDest = Join-Path $Project "AGENTS.md"
-  if (-not (Test-Path $agentsDest)) {
-    Copy-Item (Join-Path $RepoRoot "templates\AGENTS.md") $agentsDest
-  }
-  Copy-Item -Force (Join-Path $RepoRoot "templates\CLAUDE.md") (Join-Path $Project "CLAUDE.md")
-  Copy-Item -Force (Join-Path $RepoRoot "templates\cursor-sdd.mdc") (Join-Path $Project ".cursor\rules\sdd.mdc")
-  Copy-Item -Force (Join-Path $RepoRoot "templates\copilot-instructions.md") (Join-Path $Project ".github\copilot-instructions.md")
+  Install-Rule (Join-Path $RepoRoot "templates\AGENTS.md") $agentsDest
+  Install-Rule (Join-Path $RepoRoot "templates\CLAUDE.md") (Join-Path $Project "CLAUDE.md")
+  Install-Rule (Join-Path $RepoRoot "templates\cursor-sdd.mdc") (Join-Path $Project ".cursor\rules\sdd.mdc")
+  Install-Rule (Join-Path $RepoRoot "templates\copilot-instructions.md") (Join-Path $Project ".github\copilot-instructions.md")
 
   Write-Host "[OK] Bootstrapped multi-agent SDD Living Vault in $Project"
 }

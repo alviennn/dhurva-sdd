@@ -13,7 +13,7 @@ description: >-
 Single unified SDD instrument for **Website**, **Mobile**, and **ML/AI** systems—from discovery to production operations.
 
 ## 1. Progressive Disclosure — Load Only What Applies
-At the start of each stage, invoke its applicable installed companion skills. For a new project begin Intent with `brainstorming` and `grilling`. For an existing project begin Ground with `caveman-explore` or `research` when a wide scan is needed, then use the Intent skills. When entering UI design, invoke the applicable installed `design-taste-frontend`, `antislop*`, or `figma-*` skills for the design work alongside the planning skills. Use the agent's catalog to resolve each family to a concrete skill.
+At the start of each stage, invoke its applicable installed companion skills. For a new project begin Intent with `brainstorming` and `grilling`. For an existing project begin Ground with `caveman-explore` or `research` when a wide scan is needed, then use the Intent skills. When entering UI design, invoke the applicable installed `design-taste-frontend`, `antislop*`, or `figma-*` skills for the design work alongside the planning skills. If a companion is unavailable, run an equivalent check and record the method and limitations. Use the agent's catalog to resolve each family to a concrete skill.
 
 Do **not** load every reference file. Read only the track(s) matching the active project:
 - **Always on project start / new vault:** [vault-templates.md](./references/vault-templates.md)
@@ -24,6 +24,7 @@ Do **not** load every reference file. Read only the track(s) matching the active
 - **UI foundations, components, or redesign:** [ui-design-system.md](./references/ui-design-system.md). Use its DESIGN.md outline and inventory the project's existing library.
 - **Screen or flow design:** [ui-screens.md](./references/ui-screens.md). Connect each changed screen to its task, state transitions, fixtures, and implementation evidence.
 - **ML / AI / LLM / RAG / Agents / Data:** [ml-ai.md](./references/ml-ai.md)
+- **Choosing acceptance and release checks:** [standards.md](./references/standards.md) maps primary sources to evidence for each domain.
 - **Before staging / production launch:** [production.md](./references/production.md)
 
 *(Hybrid projects—e.g. Mobile + Web API + AI backend—load the relevant tracks only as each Unit enters Stage 2/3.)*
@@ -52,10 +53,13 @@ Choose the entry point from the actual workspace. A repository containing only a
 1. Read the matching domain track reference (`web.md`, `mobile.md`, and/or `ml-ai.md`).
 2. Decompose `INTENT.md` into independently verifiable **Units** and ordered **Bolts** in `docs/vault/UNITS.md` (interfaces, schemas, dependencies, risks, edge cases, acceptance criteria).
 3. Produce track-specific specs:
-   - **Web / Mobile:** `DESIGN.md` (WCAG AA palette, typography, spacing/grid/radius/z-index units, component states `default/hover/focus/disabled/empty/loading/error`, responsive/safe-area rules) + Figma Variables/Screens 1:1 when Figma is used.
+   - **API-only:** Keep request/response, errors, compatibility, and consumer checks in `UNITS.md`.
+   - **Human-facing UI:** `DESIGN.md` (WCAG AA palette, typography, spacing/grid/radius/z-index units, component states `default/hover/focus/disabled/empty/loading/error`, responsive/safe-area rules) + Figma Variables/Screens 1:1 when Figma is used.
    - **ML / AI:** Data Contract, Baseline & Offline Eval Spec (golden dataset, metrics, latency/cost budget, hallucination/safety guardrails) inside `docs/vault/MODEL_SPEC.md`.
 4. Lock project conventions and **Confirmed Decisions & Do-Not-Repeat Rules** in root **`AGENTS.md`** (universal across all agents; add thin shims from [multi-agent.md](./references/multi-agent.md) if using Claude Code, Cursor, or Copilot).
-5. **Gate 2:** Explicit user approval of `UNITS.md`, domain spec (`DESIGN.md` / `MODEL_SPEC.md`), and `AGENTS.md`.
+5. **Gate 2:** Explicit user approval of `UNITS.md`, applicable UI or model specs, and `AGENTS.md`.
+
+Record the approved revision for each gate. For a changed AC, log the delta and approval, reopen impacted Bolts, and replace superseded evidence after rerunning checks.
 
 ### Stage 3: Bolts (Iterative Build, Audit & Living Vault Sync)
 For each Bolt in `docs/vault/UNITS.md`:

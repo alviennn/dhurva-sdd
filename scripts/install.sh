@@ -12,6 +12,22 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+case "$TARGET" in
+  antigravity|claude|codex|all|none) ;;
+  *) echo "Unknown target: $TARGET" >&2; exit 2 ;;
+esac
+
+install_rule() {
+  local src="$1" dest="$2"
+  if [[ -e "$dest" || -L "$dest" ]]; then
+    if ! cmp -s "$src" "$dest"; then
+      echo "[KEEP] Review existing $dest against $src"
+    fi
+    return
+  fi
+  cp -n "$src" "$dest"
+}
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 GLOBAL_RULE_SRC="$REPO_ROOT/rules/GLOBAL_SDD.md"
@@ -23,7 +39,7 @@ install_agent() {
   local skill_dest="$3"
 
   mkdir -p "$(dirname "$rule_dest")" "$skill_dest"
-  cp "$GLOBAL_RULE_SRC" "$rule_dest"
+  install_rule "$GLOBAL_RULE_SRC" "$rule_dest"
   cp -R "$SKILL_SRC/"* "$skill_dest/"
   echo "[OK] Installed SDD for $name"
   echo "     Rule  : $rule_dest"
@@ -44,11 +60,9 @@ fi
 
 if [[ -n "$PROJECT" ]]; then
   mkdir -p "$PROJECT/docs/vault" "$PROJECT/.cursor/rules" "$PROJECT/.github"
-  if [[ ! -f "$PROJECT/AGENTS.md" ]]; then
-    cp "$REPO_ROOT/templates/AGENTS.md" "$PROJECT/AGENTS.md"
-  fi
-  cp "$REPO_ROOT/templates/CLAUDE.md" "$PROJECT/CLAUDE.md"
-  cp "$REPO_ROOT/templates/cursor-sdd.mdc" "$PROJECT/.cursor/rules/sdd.mdc"
-  cp "$REPO_ROOT/templates/copilot-instructions.md" "$PROJECT/.github/copilot-instructions.md"
+  install_rule "$REPO_ROOT/templates/AGENTS.md" "$PROJECT/AGENTS.md"
+  install_rule "$REPO_ROOT/templates/CLAUDE.md" "$PROJECT/CLAUDE.md"
+  install_rule "$REPO_ROOT/templates/cursor-sdd.mdc" "$PROJECT/.cursor/rules/sdd.mdc"
+  install_rule "$REPO_ROOT/templates/copilot-instructions.md" "$PROJECT/.github/copilot-instructions.md"
   echo "[OK] Bootstrapped multi-agent SDD Living Vault in $PROJECT"
 fi

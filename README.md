@@ -16,7 +16,7 @@ Toolkit berisi aturan Markdown, skill `sdd-lifecycle`, referensi per domain, tem
 ## Mulai cepat
 
 1. Siapkan Git untuk mengambil toolkit, PowerShell atau Bash untuk menjalankan installer, dan agen coding pilihanmu. Clone toolkit ke folder tersendiri.
-2. Pilih target instalasi. **Installer menyalin langsung ke file aturan agen.** Jika sudah ada aturan pribadi atau tim, simpan salinannya dan baca tabel perilaku installer di bawah sebelum memasang.
+2. Pilih target instalasi. Installer mempertahankan file aturan yang sudah ada. Pesan `[KEEP]` menunjukkan file berbeda yang perlu dibandingkan dan digabung secara manual.
 3. Jalankan installer dari folder toolkit. Buka **folder aplikasi yang akan dikerjakan** di agen. Bootstrap proyek bersifat opsional dan berguna untuk menyimpan instruksi lintas agen di repo tim.
 4. Berikan satu permintaan konkret. Pada proyek baru, hasil pertama yang ditinjau adalah tujuan dan kriteria penerimaan. Pada proyek existing, periksa dahulu ringkasan perilaku saat ini dan bukti awal.
 
@@ -59,10 +59,10 @@ Target bawaan adalah `antigravity`, termasuk ketika hanya memberikan argumen `-P
 | Tujuan di repo proyek | Perilaku bootstrap |
 | --- | --- |
 | `AGENTS.md` | Disalin hanya jika file belum ada. Jika sudah ada, gabungkan bagian SDD yang relevan dari template secara manual. |
-| `CLAUDE.md`, `.cursor/rules/sdd.mdc`, `.github/copilot-instructions.md` | Ketiga adapter disalin setiap kali bootstrap dan dapat menimpa isi yang sudah ada. Tinjau aturan tim sebelum menjalankannya. |
+| `CLAUDE.md`, `.cursor/rules/sdd.mdc`, `.github/copilot-instructions.md` | File baru disalin jika belum ada. File berbeda dipertahankan dan dilaporkan dengan `[KEEP]`. |
 | `docs/vault/` | Direktori dibuat. Dokumen spesifikasi diisi bersama agen saat mencapai tahap yang relevan. |
 
-Instalasi global dapat menimpa file aturan dan file skill bernama sama. Untuk memperbarui, perbarui checkout toolkit, bandingkan aturan lokal yang telah disesuaikan, lalu jalankan kembali target yang dipakai. Untuk mengembalikan aturan lama, pulihkan salinan sebelum instalasi atau versi dari riwayat Git proyek. Rincian operasi dapat diperiksa langsung di [installer PowerShell](scripts/install.ps1) dan [installer Bash](scripts/install.sh).
+Aturan global juga dipertahankan. Saat memperbarui toolkit, jalankan installer kembali dan tinjau perbedaan yang dilaporkan. Folder skill `sdd-lifecycle` adalah salinan terkelola; simpan modifikasi lokal pada skill sebelum memperbaruinya. Rincian operasi dapat diperiksa langsung di [installer PowerShell](scripts/install.ps1) dan [installer Bash](scripts/install.sh).
 
 ### Periksa hasil pemasangan
 
@@ -151,6 +151,8 @@ Contoh pada layar konfirmasi booking: setelah slot diambil pengguna lain, tampil
 
 ## Track pengembangan
 
+Saat Gate 2, pilih kriteria dari standar yang berlaku dan catat versi, skenario uji, ambang yang disepakati, serta bukti yang akan direkam. [Peta standar dan contoh bukti](skills/sdd-lifecycle/references/standards.md) menghubungkan WCAG, OpenAPI, ASVS, MASVS, panduan platform, NIST SSDF, NIST AI RMF, dan praktik rekayasa ML dengan pemeriksaan proyek.
+
 | Track | Fokus spesifikasi | Contoh verifikasi |
 | --- | --- | --- |
 | [Web dan API](skills/sdd-lifecycle/references/web.md) | Routing, rendering, kontrak API, cache, otorisasi, browser dan layout | Tes endpoint dan konsumen, build, alur browser, screenshot responsif, keyboard. Untuk API-only fokus pada kontrak. |
@@ -174,6 +176,10 @@ Untuk produk gabungan, misalnya aplikasi mobile dengan API dan model rekomendasi
 | Release | Periksa satu ekspor lama dan satu ekspor terfilter. Catat pemicu rollback, pihak yang bertindak, dan hasil smoke test sesudah rilis. |
 
 Jika tes baseline sudah gagal, rekam kegagalannya sebelum mengubah kode. Bila kredensial layanan tidak tersedia, uji logika lokal dengan fixture, lalu catat perintah integrasi dan prasyarat yang masih diperlukan. Status hasil harus mencerminkan pemeriksaan yang benar-benar dijalankan.
+
+### Memeriksa vault dan perubahan spesifikasi
+
+Dari checkout toolkit, jalankan `python scripts/validate-vault.py <folder-proyek>` dengan Python 3. Pemeriksaan membaca daftar AC di INTENT dan tabel Bolt di UNITS sesuai template. Exit code 1 menandakan referensi, status, atau bukti bermasalah. Pemeriksaan struktur ini melengkapi pengujian fitur. Jika AC yang sudah disetujui berubah, catat perilaku lama dan baru, persetujuan serta revisinya, buka kembali Bolt terkait, dan jalankan ulang pemeriksaannya. [Contoh ekspor CSV yang bisa dijalankan](examples/csv-export/README.md)
 
 ## Handoff dan penggunaan harian
 

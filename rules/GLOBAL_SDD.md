@@ -2,7 +2,7 @@
 
 For every **new project, brownfield feature, major redesign, or multi-module task** (across **Website, Mobile, or ML/AI**), follow this **5-Stage SDD Pipeline (`Ground → Intent → Units → Bolts → Release`)** using the **`sdd-lifecycle`** skill installed for the active agent and installed global skills. Specifications—not ad-hoc prompts—are the single source of truth.
 
-> **Start each SDD stage with its skills.** Invoke `sdd-lifecycle` at project intake. Before doing the work of each stage, invoke the applicable installed skills in its **Skills** list below using the active agent's skill mechanism. Resolve wildcard families to concrete installed skills for the task. Then consult the matching lifecycle references for the deliverable.
+> **Start each SDD stage with its skills.** Invoke `sdd-lifecycle` at project intake. Before doing the work of each stage, invoke the applicable installed skills in its **Skills** list below using the active agent's skill mechanism. Resolve wildcard families to concrete installed skills for the task. If a companion is unavailable, use the project’s equivalent tool or manual procedure. Record the actual tool, result, and any unverified scope. Then consult the matching lifecycle references for the deliverable.
 
 ---
 
@@ -40,15 +40,19 @@ Select the starting stage from the workspace. Use `references/project-workflows.
 - **Gate 1:** Wait for explicit user approval of `INTENT.md` before Stage 2.
 
 ### Stage 2: Units, Specs & Design System
-- **Web / Mobile:** Follow the installed lifecycle skill's `references/ui-design-system.md` and `references/ui-screens.md` for the affected scope. At Gate 2, review the user flow, system decisions, screen layouts, and recovery states. During each UI Bolt, compare the implementation with the approved design and exercise its interactions. API-only work uses the API contract.
+- Select applicable criteria from the skill’s `references/standards.md`. Link each consequential requirement to a source/version, acceptance criterion, and verification procedure.
+- **Human-facing UI:** Follow the installed lifecycle skill's `references/ui-design-system.md` and `references/ui-screens.md` for the affected scope. At Gate 2, review the user flow, system decisions, screen layouts, and recovery states. During each UI Bolt, compare the implementation with the approved design and exercise its interactions. API-only work uses the API contract.
 - **Skills:** `sdd-lifecycle` (matching track: `web.md` / `mobile.md` / `ml-ai.md`), `writing-plans`, `codebase-design`, `domain-modeling`, `writing-for-agents` (+ `design-taste-frontend`, `antislop*`, `figma-*` for UI projects)
 - **Deliverables** (keep all vault files lean, structured in dense tables/bullets):
   1. **`docs/vault/UNITS.md`**: decompose Intent into discrete, independently verifiable **Units** (scope, interfaces, dependencies, risks, edge cases, ordered **Bolt** breakdown, and checkable acceptance criteria).
   2. **Track Spec:**
-     - *Human-facing UI:* **`DESIGN.md`** (exact Units & Token Scales, WCAG AA via `contrast-check.py`, component contracts with all required states, Desktop/Mobile layouts mirrored 1:1 in Figma when used).
+     - *API-only:* Record request/response, errors, compatibility, and consumer checks in `UNITS.md`.
+     - *Human-facing UI:* **`DESIGN.md`** (exact Units & Token Scales, contrast verified with the available checker (record foreground, background, ratio, and result), component contracts with all required states, Desktop/Mobile layouts mirrored 1:1 in Figma when used).
      - *ML / AI:* **`docs/vault/MODEL_SPEC.md`** (data contract, baseline, offline golden eval harness, latency/cost budgets, hallucination & safety guardrails).
   3. **Root `AGENTS.md`** *(multi-agent standard)*: stack conventions, build/test commands, third-party boundaries, and a **"Confirmed Decisions & Do-Not-Repeat Rules"** table (plus thin pointers for `CLAUDE.md` / `.cursor/rules/sdd.mdc` / Copilot if needed; see `sdd-lifecycle/references/multi-agent.md`).
-- **Gate 2:** Wait for explicit user approval of `UNITS.md`, track spec (`DESIGN.md` / `MODEL_SPEC.md`), and `AGENTS.md` before Stage 3.
+- **Gate 2:** Wait for explicit user approval of `UNITS.md`, any applicable UI or model spec, and `AGENTS.md` before Stage 3.
+
+Record the approved spec revision at each gate. If an approved AC changes, log its old and new behavior in `INTENT.md`, request approval of the change, reopen affected Bolts in `UNITS.md`, and rerun their evidence before closure.
 
 ### Stage 3: Bolts (Focused Execution, Audit & Sync)
 - **Skills:** `executing-plans`, `tdd` / `test-driven-development`, `antislop`, `security-audit`, `verification-before-completion`

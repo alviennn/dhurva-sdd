@@ -39,6 +39,12 @@ Use these compact skeletons when creating files in `docs/vault/` and root `AGENT
 ## Confirmed Domain Facts & Constraints
 - `<verified facts, compliance, budget, latency, platforms>`
 
+## Approval and changes
+- **Approved specification:** `<gate, revision or dated version, approver, decision>`
+
+| AC | Old → new behavior | Approval / revision | Reopen Bolts and rerun |
+| --- | --- | --- | --- |
+
 ## Acceptance Criteria
 - [ ] AC-01 — Given `<starting state>`, when `<actor/action>`, then `<observable result>`.
 - **Compatibility (existing systems):** `<existing caller or data case, behavior to preserve>`
@@ -49,6 +55,7 @@ Use these compact skeletons when creating files in `docs/vault/` and root `AGENT
 ## `docs/vault/UNITS.md` (Stage 2 & 3 Living Tracker)
 ```markdown
 # Units & Bolts Breakdown
+- **Plan approval:** `<revision, approver, date, approved artifacts>`
 
 ## Unit 1: `<Unit Name>`
 - **Scope & Interfaces:** `<API/UI/Data contract>`
