@@ -16,6 +16,8 @@ Use these compact skeletons when creating files in `docs/vault/` and root `AGENT
 | --- | --- | --- |
 
 ## Verified Patterns, Schemas & Constraints
+- **Affected path:** `<entry point → owning module → data or external service → consumers>`
+- **Baseline:** `<revision, working directory, command or observation, actual outcome, limitations>`
 - **Auth / API / Data:** `<verified facts>`
 - **UI / Design / ML Pipelines:** `<verified facts>`
 - **Hard Constraints (Do Not Violate):** `<list>`
@@ -38,7 +40,8 @@ Use these compact skeletons when creating files in `docs/vault/` and root `AGENT
 - `<verified facts, compliance, budget, latency, platforms>`
 
 ## Acceptance Criteria
-- [ ] `<measurable outcome 1>`
+- [ ] AC-01 — Given `<starting state>`, when `<actor/action>`, then `<observable result>`.
+- **Compatibility (existing systems):** `<existing caller or data case, behavior to preserve>`
 ```
 
 ---
@@ -52,9 +55,14 @@ Use these compact skeletons when creating files in `docs/vault/` and root `AGENT
 - **Dependencies / Risks:** `<list>`
 - **Acceptance Criteria:** `<checkable list>`
 
-| Bolt | Description | Track | Status | Verification Evidence |
-| --- | --- | --- | --- | --- |
-| B1.1 | `<tight slice>` | Web/Mobile/ML | `todo / in-progress / done` | `<test/build/screenshot/eval>` |
+| Bolt | Criteria | Description | Track | Status | Verification Evidence |
+| --- | --- | --- | --- | --- | --- |
+| B1.1 | AC-01 | `<tight slice>` | Web/Mobile/ML | `todo / in-progress / done` | `<revision, command or artifact, observed result>` |
+
+## Resume an Incomplete Bolt
+- **Bolt / revision / local edits:** `<current state>`
+- **Last check and open issue:** `<result, missing prerequisite or decision>`
+- **Next action:** `<one reproducible step>`
 ```
 
 ---
@@ -77,7 +85,8 @@ Use these compact skeletons when creating files in `docs/vault/` and root `AGENT
 ```markdown
 # Production Release Sign-Off
 - **Version / Tag:** `<vX.Y.Z>` | **Date:** YYYY-MM-DD | **Tracks:** `<Web/Mobile/ML>`
-- **Pre-Flight Checks:** Build `[x]` | Tests `[x]` | Security `[x]` | Env/Secrets `[x]` | Rollback `[x]`
+- **Pre-Flight Checks:** Build `[ ]` | Tests `[ ]` | Security `[ ]` | Env/Secrets `[ ]` | Rollback `[ ]`
+- **Rollout:** `<order, health signal, rollback trigger, responsible person>`
 - **Rollback Command / Steps:** `<exact steps>`
 - **Post-Deploy Smoke Test:** `<verified results>`
 ```

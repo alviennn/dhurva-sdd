@@ -10,6 +10,7 @@ Load this track during **Stage 2 (Units & Design)** and **Stage 3 (Bolts)** for 
 - **Background & Push:** Define push notification payloads, silent sync, and battery/network-safe background constraints.
 
 ## 2. Mobile Design System (`DESIGN.md`)
+Use [UI design system](./ui-design-system.md) for shared roles and platform mappings. Apply [screen design](./ui-screens.md) to navigation, keyboard and gesture behavior, safe-area layout, and device evidence.
 - **Platform Ergonomics:** Respect iOS HIG and Material 3 idioms (back gesture, bottom sheets, native pickers), safe areas (notch, Dynamic Island, home indicator), and keyboard avoidance.
 - **Touch & Readability:** Touch targets `>=44pt` (iOS) / `>=48dp` (Android), WCAG AA contrast, dynamic font scaling (`TextScaleFactor` / Dynamic Type) without clipping.
 - **Full State Coverage:** `loading` (skeleton/shimmer), `empty`, `offline`, `error` (with retry), `permission-denied`, and `pull-to-refresh`.

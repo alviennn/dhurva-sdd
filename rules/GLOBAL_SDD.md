@@ -1,8 +1,8 @@
 # Global Development Workflow — Spec-Driven Development (SDD) Instrument
 
-For every **new project, brownfield feature, major redesign, or multi-module task** (across **Website, Mobile, or ML/AI**), follow this **5-Stage SDD Pipeline (`Ground → Intent → Units → Bolts → Release`)** using the **`sdd-lifecycle`** skill (`~/.gemini/config/skills/sdd-lifecycle/SKILL.md`) and installed global skills. Specifications—not ad-hoc prompts—are the single source of truth.
+For every **new project, brownfield feature, major redesign, or multi-module task** (across **Website, Mobile, or ML/AI**), follow this **5-Stage SDD Pipeline (`Ground → Intent → Units → Bolts → Release`)** using the **`sdd-lifecycle`** skill installed for the active agent and installed global skills. Specifications—not ad-hoc prompts—are the single source of truth.
 
-> **Progressive Disclosure:** When starting a project or entering a domain track (Web, Mobile, ML/AI) or Production Release, load `sdd-lifecycle` and read **only** the matching track file(s) (`web.md`, `mobile.md`, `ml-ai.md`, `production.md`, `vault-templates.md`).
+> **Start each SDD stage with its skills.** Invoke `sdd-lifecycle` at project intake. Before doing the work of each stage, invoke the applicable installed skills in its **Skills** list below using the active agent's skill mechanism. Resolve wildcard families to concrete installed skills for the task. Then consult the matching lifecycle references for the deliverable.
 
 ---
 
@@ -24,6 +24,11 @@ Whenever ambiguity, trade-offs, or uncovered choices appear—during Grounding, 
 
 ## 3. The SDD Pipeline (`Ground → Intent → Units → Bolts → Release`)
 
+Select the starting stage from the workspace. Use `references/project-workflows.md` in the installed `sdd-lifecycle` skill for mixed projects, contract changes, baseline failures, and handoff. The escape hatch in section 6 still applies.
+
+- **New project (greenfield).** A brief, empty repository, or SDD bootstrap files alone qualify. Start at Intent. Define the first user outcome and how to verify it before scaffolding. After Gate 2, build the smallest runnable slice that demonstrates it and record the commands to run and check it.
+- **Existing project (brownfield).** Start at Ground whenever implementation, shared configuration, or data contracts constrain the work, including a new module inside an existing application. Read local instructions and trace one affected workflow through its callers, data, and tests. Record current behavior and a relevant baseline check before editing. Reuse project conventions, preserve unrelated user edits, and verify both the requested change and affected existing behavior.
+
 ### Stage 0: Brownfield Codebase Grounding — *Binding Gate* (Existing Repos Only)
 - **Skills:** `sdd-lifecycle`, `caveman-explore` / `research` (for wide scans)
 - **Deliverable:** Inspect the real codebase and create/refresh **`docs/vault/CODEBASE.md`** (stack, directory map, existing patterns/conventions, data models, APIs, build/test commands, constraints).
@@ -35,11 +40,12 @@ Whenever ambiguity, trade-offs, or uncovered choices appear—during Grounding, 
 - **Gate 1:** Wait for explicit user approval of `INTENT.md` before Stage 2.
 
 ### Stage 2: Units, Specs & Design System
+- **Web / Mobile:** Follow the installed lifecycle skill's `references/ui-design-system.md` and `references/ui-screens.md` for the affected scope. At Gate 2, review the user flow, system decisions, screen layouts, and recovery states. During each UI Bolt, compare the implementation with the approved design and exercise its interactions. API-only work uses the API contract.
 - **Skills:** `sdd-lifecycle` (matching track: `web.md` / `mobile.md` / `ml-ai.md`), `writing-plans`, `codebase-design`, `domain-modeling`, `writing-for-agents` (+ `design-taste-frontend`, `antislop*`, `figma-*` for UI projects)
 - **Deliverables** (keep all vault files lean, structured in dense tables/bullets):
   1. **`docs/vault/UNITS.md`**: decompose Intent into discrete, independently verifiable **Units** (scope, interfaces, dependencies, risks, edge cases, ordered **Bolt** breakdown, and checkable acceptance criteria).
   2. **Track Spec:**
-     - *Web / Mobile:* **`DESIGN.md`** (exact Units & Token Scales, WCAG AA via `contrast-check.py`, component contracts with all required states, Desktop/Mobile layouts mirrored 1:1 in Figma when used).
+     - *Human-facing UI:* **`DESIGN.md`** (exact Units & Token Scales, WCAG AA via `contrast-check.py`, component contracts with all required states, Desktop/Mobile layouts mirrored 1:1 in Figma when used).
      - *ML / AI:* **`docs/vault/MODEL_SPEC.md`** (data contract, baseline, offline golden eval harness, latency/cost budgets, hallucination & safety guardrails).
   3. **Root `AGENTS.md`** *(multi-agent standard)*: stack conventions, build/test commands, third-party boundaries, and a **"Confirmed Decisions & Do-Not-Repeat Rules"** table (plus thin pointers for `CLAUDE.md` / `.cursor/rules/sdd.mdc` / Copilot if needed; see `sdd-lifecycle/references/multi-agent.md`).
 - **Gate 2:** Wait for explicit user approval of `UNITS.md`, track spec (`DESIGN.md` / `MODEL_SPEC.md`), and `AGENTS.md` before Stage 3.

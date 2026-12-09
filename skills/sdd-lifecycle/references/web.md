@@ -9,6 +9,7 @@ Load this track during **Stage 2 (Units & Design)** and **Stage 3 (Bolts)** for 
 - **SEO & Metadata** *(public sites)*: Semantic headings (`<h1>` once/page), meta title/description, OpenGraph, canonical URLs, `robots.txt`, `sitemap.xml`, structured data.
 
 ## 2. Design System & UI Spec (`DESIGN.md`)
+For browser interfaces, use [UI design system](./ui-design-system.md) to define or extend the library and [screen design](./ui-screens.md) to produce layouts, prototype flows, and review implementation evidence. API-only changes use the affected contract checks.
 - **Tokens & Units:** Color palette (WCAG AA verified via `contrast-check.py`: `>=4.5:1` body, `>=3:1` large/UI), typography scale, spacing scale, container max-width, border-radius, elevation, and z-index layers.
 - **Component Contracts:** Every interactive component defines `default`, `hover`, `focus-visible`, `active`, `disabled`, `loading`, `empty`, and `error` states.
 - **Layout Integrity:** No horizontal overflow on mobile (`375px`), sticky headers compatible with scroll (`overflow-x: clip`, not `hidden`), tap targets `>=44x44px`, real domain copy (zero Lorem Ipsum / AI slop).

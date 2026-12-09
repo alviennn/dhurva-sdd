@@ -13,11 +13,16 @@ description: >-
 Single unified SDD instrument for **Website**, **Mobile**, and **ML/AI** systems—from discovery to production operations.
 
 ## 1. Progressive Disclosure — Load Only What Applies
+At the start of each stage, invoke its applicable installed companion skills. For a new project begin Intent with `brainstorming` and `grilling`. For an existing project begin Ground with `caveman-explore` or `research` when a wide scan is needed, then use the Intent skills. When entering UI design, invoke the applicable installed `design-taste-frontend`, `antislop*`, or `figma-*` skills for the design work alongside the planning skills. Use the agent's catalog to resolve each family to a concrete skill.
+
 Do **not** load every reference file. Read only the track(s) matching the active project:
 - **Always on project start / new vault:** [vault-templates.md](./references/vault-templates.md)
+- **Selecting a project workflow, planning a migration, or recovering an incomplete Bolt:** [project-workflows.md](./references/project-workflows.md). Read the matching route and affected boundaries.
 - **Multi-agent setup (Claude Code, Codex, Cursor, Copilot, etc.):** [multi-agent.md](./references/multi-agent.md)
 - **Website / Web App / API / Full-Stack:** [web.md](./references/web.md)
 - **Mobile (iOS / Android / Flutter / React Native):** [mobile.md](./references/mobile.md)
+- **UI foundations, components, or redesign:** [ui-design-system.md](./references/ui-design-system.md). Use its DESIGN.md outline and inventory the project's existing library.
+- **Screen or flow design:** [ui-screens.md](./references/ui-screens.md). Connect each changed screen to its task, state transitions, fixtures, and implementation evidence.
 - **ML / AI / LLM / RAG / Agents / Data:** [ml-ai.md](./references/ml-ai.md)
 - **Before staging / production launch:** [production.md](./references/production.md)
 
@@ -26,6 +31,11 @@ Do **not** load every reference file. Read only the track(s) matching the active
 ---
 
 ## 2. End-to-End 5-Stage Pipeline
+
+Choose the entry point from the actual workspace. A repository containing only a brief and toolkit files starts at Stage 1. A feature that depends on existing code, data, or shared build configuration starts at Stage 0, even when its own directory is new. Apply the project’s fast path for small fixes where appropriate.
+
+- **Greenfield:** In `INTENT.md`, describe the first user workflow, its success criterion, and constraints on stack choices. In `UNITS.md`, plan a runnable first slice. After Gate 2, implement it and verify the setup, run, and check commands before recording them in `AGENTS.md`.
+- **Brownfield:** Read the repository instructions and inspect local changes. Trace the affected entry point to its callers, storage, and tests as applicable. In `CODEBASE.md`, record current behavior and the baseline command and result, including any pre-existing failure or reason the check could not run. Scope the Bolt to the requested behavior and preserve unrelated edits. Rerun the baseline alongside a check for the new behavior and report any remaining verification gap.
 
 ### Stage 0: Brownfield Codebase Grounding (*Binding Gate* — Existing Repos Only)
 1. Inspect the real workspace (`caveman-explore` / `research` for wide scans).
