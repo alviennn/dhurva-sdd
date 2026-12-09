@@ -1,6 +1,6 @@
-# SDD Toolkit
+# dhurva-sdd
 
-**SDD Toolkit membantu developer dan agen coding menyepakati perilaku yang ingin dibangun, mengerjakannya dalam langkah kecil, dan menyimpan bukti bahwa hasilnya sesuai.** Alurnya adalah **Ground → Intent → Units & Design → Bolts → Release**. Proyek baru mulai dari Intent. Pekerjaan pada sistem yang sudah berjalan mulai dari Ground.
+**dhurva-sdd membantu developer dan agen coding menyepakati perilaku yang ingin dibangun, mengerjakannya dalam langkah kecil, dan menyimpan bukti bahwa hasilnya sesuai.** Alurnya adalah **Ground → Intent → Units & Design → Bolts → Release**. Proyek baru mulai dari Intent. Pekerjaan pada sistem yang sudah berjalan mulai dari Ground.
 
 Toolkit berisi aturan Markdown, skill `sdd-lifecycle`, referensi per domain, template instruksi agen, serta installer PowerShell dan Bash. Agen menjalankan build, tes, dan pemeriksaan memakai alat milik proyek. Keputusan dan hasilnya disimpan di repo sehingga developer lain atau agen lain bisa melanjutkan pekerjaan.
 
@@ -21,8 +21,8 @@ Toolkit berisi aturan Markdown, skill `sdd-lifecycle`, referensi per domain, tem
 4. Berikan satu permintaan konkret. Pada proyek baru, hasil pertama yang ditinjau adalah tujuan dan kriteria penerimaan. Pada proyek existing, periksa dahulu ringkasan perilaku saat ini dan bukti awal.
 
 ```sh
-git clone https://github.com/alviennn/sdd-toolkit.git
-cd sdd-toolkit
+git clone https://github.com/alviennn/dhurva-sdd.git
+cd dhurva-sdd
 ```
 
 Contoh permintaan pertama untuk proyek baru:
