@@ -1,0 +1,80 @@
+---
+name: sdd-lifecycle
+description: >-
+  Complete Spec-Driven Development (SDD) playbook for Website, Mobile, and ML/AI
+  projects from initial grounding through production release. Load when starting
+  a new project, brownfield feature, major redesign, multi-module architecture,
+  or production launch so only the relevant domain track and vault templates are
+  loaded on demand.
+---
+
+# Universal Spec-Driven Development (`sdd-lifecycle`)
+
+Single unified SDD instrument for **Website**, **Mobile**, and **ML/AI** systems—from discovery to production operations.
+
+## 1. Progressive Disclosure — Load Only What Applies
+Do **not** load every reference file. Read only the track(s) matching the active project:
+- **Always on project start / new vault:** [vault-templates.md](./references/vault-templates.md)
+- **Multi-agent setup (Claude Code, Codex, Cursor, Copilot, etc.):** [multi-agent.md](./references/multi-agent.md)
+- **Website / Web App / API / Full-Stack:** [web.md](./references/web.md)
+- **Mobile (iOS / Android / Flutter / React Native):** [mobile.md](./references/mobile.md)
+- **ML / AI / LLM / RAG / Agents / Data:** [ml-ai.md](./references/ml-ai.md)
+- **Before staging / production launch:** [production.md](./references/production.md)
+
+*(Hybrid projects—e.g. Mobile + Web API + AI backend—load the relevant tracks only as each Unit enters Stage 2/3.)*
+
+---
+
+## 2. End-to-End 5-Stage Pipeline
+
+### Stage 0: Brownfield Codebase Grounding (*Binding Gate* — Existing Repos Only)
+1. Inspect the real workspace (`caveman-explore` / `research` for wide scans).
+2. Write/refresh `docs/vault/CODEBASE.md` using [vault-templates.md](./references/vault-templates.md): stack & versions, directory map, architecture patterns, data/API schemas, existing UI tokens or ML pipelines, build/test/lint commands, and hard constraints.
+3. **Binding Rule:** Every subsequent Intent, Unit, and Bolt must strictly conform to `CODEBASE.md`. Contradicting an existing convention requires explicit user approval via `ask_question`.
+
+### Stage 1: Intent (Brainstorming, Framing & Feasibility)
+1. Clarify goals and trade-offs using the **Interactive Decision Protocol** (1–3 focused questions/batch, 2–4 concise multiple-choice options with **`(Recommended)` first**—using the agent's native choice UI when available or numbered options in chat).
+2. Confirm: target users, business KPI/success metric, platform track(s) (Web / Mobile / ML-AI), non-goals, constraints (budget, latency, privacy, offline, compliance), and stack.
+3. Write `docs/vault/INTENT.md`.
+4. **Gate 1:** Explicit user approval of `INTENT.md`.
+
+### Stage 2: Units, Specs & Design System
+1. Read the matching domain track reference (`web.md`, `mobile.md`, and/or `ml-ai.md`).
+2. Decompose `INTENT.md` into independently verifiable **Units** and ordered **Bolts** in `docs/vault/UNITS.md` (interfaces, schemas, dependencies, risks, edge cases, acceptance criteria).
+3. Produce track-specific specs:
+   - **Web / Mobile:** `DESIGN.md` (WCAG AA palette, typography, spacing/grid/radius/z-index units, component states `default/hover/focus/disabled/empty/loading/error`, responsive/safe-area rules) + Figma Variables/Screens 1:1 when Figma is used.
+   - **ML / AI:** Data Contract, Baseline & Offline Eval Spec (golden dataset, metrics, latency/cost budget, hallucination/safety guardrails) inside `docs/vault/MODEL_SPEC.md`.
+4. Lock project conventions and **Confirmed Decisions & Do-Not-Repeat Rules** in root **`AGENTS.md`** (universal across all agents; add thin shims from [multi-agent.md](./references/multi-agent.md) if using Claude Code, Cursor, or Copilot).
+5. **Gate 2:** Explicit user approval of `UNITS.md`, domain spec (`DESIGN.md` / `MODEL_SPEC.md`), and `AGENTS.md`.
+
+### Stage 3: Bolts (Iterative Build, Audit & Living Vault Sync)
+For each Bolt in `docs/vault/UNITS.md`:
+1. **Execute 1:1** against the locked specs (`tdd`, `executing-plans`).
+2. **Pause & Align** using multiple-choice options (`(Recommended)` first) on any uncovered trade-off, edge case, or scope change.
+3. **Verify with fresh evidence** in the current turn:
+   - Code: build, typecheck, lint, unit/integration tests.
+   - UI (Web/Mobile): real desktop + mobile/device screenshots + accessibility/contrast checks.
+   - ML/AI: reproducible eval run against golden dataset (quality, latency, cost, failure cases).
+   - Security: targeted security audit on auth, inputs, secrets, permissions, and prompt/data boundaries.
+4. **Sync Living Vault:** Update Bolt/Unit status, changed schemas/interfaces, and any new user rules in `docs/vault/` and root `AGENTS.md`.
+
+### Stage 4: Production Release & Operations (*Release Gate*)
+1. Load [production.md](./references/production.md).
+2. Complete the full pre-flight audit (security, env/secrets parity, migrations + rollback, CI/CD, observability/alerts, track-specific launch checks).
+3. Write `docs/vault/RELEASE.md` with fresh verification evidence, rollback procedure, and post-deploy smoke test results.
+4. **Gate 3 (Launch Approval):** Never deploy, push production tags, or submit store builds without explicit user confirmation.
+
+---
+
+## 3. Universal Living Vault Layout (Multi-Agent Portable)
+```text
+project-root/
+├── AGENTS.md                    # Universal project rules, commands, Do-Not-Repeat memory
+├── DESIGN.md                    # UI tokens, component contracts (Web / Mobile)
+└── docs/vault/
+    ├── CODEBASE.md              # Stage 0: Brownfield grounding (binding gate)
+    ├── INTENT.md                # Stage 1: Problem, scope, non-goals, KPIs
+    ├── UNITS.md                 # Stage 2 & 3: Units, interfaces, ordered Bolts, status
+    ├── MODEL_SPEC.md            # Stage 2 (ML/AI): Data, eval harness, guardrails
+    └── RELEASE.md               # Stage 4: Launch checklist, rollback, ops sign-off
+```
