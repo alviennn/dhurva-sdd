@@ -11,7 +11,9 @@ $SkillSrc = Join-Path $RepoRoot "skills\sdd-lifecycle"
 
 function Install-Rule($Source, $Destination) {
   if (Test-Path -LiteralPath $Destination) {
-    if ((Get-FileHash -LiteralPath $Source).Hash -ne (Get-FileHash -LiteralPath $Destination).Hash) {
+    $sourceBytes = [System.IO.File]::ReadAllBytes($Source)
+    $existingBytes = [System.IO.File]::ReadAllBytes($Destination)
+    if (-not [System.Collections.StructuralComparisons]::StructuralEqualityComparer.Equals($sourceBytes, $existingBytes)) {
       Write-Host "[KEEP] Review existing $Destination against $Source"
     }
     return
