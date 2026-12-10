@@ -12,7 +12,8 @@ project-root/
 ├── DESIGN.md                    # UI tokens & component contracts (Web / Mobile)
 └── docs/vault/
     ├── CODEBASE.md              # Stage 0: Brownfield grounding (binding gate)
-    ├── INTENT.md                # Stage 1: Problem, scope, non-goals, KPIs
+    ├── PRD.md                   # Stage 1: Product requirements, personas, journeys, REQ-XX, decision log
+    ├── INTENT.md                # Stage 1: Lean binding contract, non-goals, canonical AC-XX
     ├── UNITS.md                 # Stage 2 & 3: Units, ordered Bolts, live status
     ├── MODEL_SPEC.md            # Stage 2 (ML/AI): Data, eval harness, guardrails
     └── RELEASE.md               # Stage 4: Production checklist, rollback, ops sign-off

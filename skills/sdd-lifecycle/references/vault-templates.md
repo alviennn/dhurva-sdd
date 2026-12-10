@@ -25,7 +25,51 @@ Use these compact skeletons when creating files in `docs/vault/` and root `AGENT
 
 ---
 
-## `docs/vault/INTENT.md` (Stage 1)
+## `docs/vault/PRD.md` (Stage 1 — Product Requirements Document)
+Use for new products, major features, or multi-module work (standalone copy also available at `templates/PRD.md` in the toolkit repo). Skip on Escape Hatch fixes. Keep requirements linked to canonical `AC-XX` IDs in `INTENT.md` without duplicating prose.
+```markdown
+# PRD: `<Product / Feature Name>`
+- **Owner:** `<role>` | **Status:** `Draft → Gate 1 Approved → Gate 2 Planned → Shipped`
+- **Tracks:** `[ ] Web  [ ] Mobile  [ ] ML/AI` | **Revision:** `v1 (YYYY-MM-DD)`
+
+## 1. Problem, Evidence & Personas
+- **Problem:** `<1-2 sentences: who, when, cost>`
+- **Evidence / Why Now:** `<data, user feedback, or trigger>`
+- **Personas:** `<primary + secondary actors>`
+
+## 2. Success Metrics & Guardrails
+| Type | Metric | Baseline | Target | Measurement |
+| --- | --- | --- | --- | --- |
+
+## 3. Scope, Explicit Non-Goals & Phasing
+- **In-Scope (MVP):** `<bullets>`
+- **Explicit Non-Goals (Do Not Build):** `<scope-creep firewall>`
+- **Fast-Follow (Phase 2+):** `<deferred items>`
+
+## 4. Core User Journeys & Recovery Flows
+1. **Happy Path:** `<entry → action → observable result>`
+2. **Error / Recovery:** `<failure/conflict → feedback → recovery>`
+
+## 5. Functional Requirements (`REQ-XX` → `AC-XX`)
+| ID | Priority | Requirement | Linked AC (`INTENT.md`) | Verification |
+| --- | --- | --- | --- | --- |
+| REQ-01 | `P0` | `<observable capability>` | `AC-01` | `<test / browser / eval>` |
+
+## 6. Non-Functional Requirements & Guardrails
+- **Perf / Security / A11y / Compatibility:** `<hard constraints & invariants>`
+
+## 7. Dependencies, Risks & Open Questions
+- **Risks / Dependencies:** `<item → mitigation>`
+- [ ] **Q1:** `<unresolved blocker — pause & ask, do not guess>`
+
+## 8. Product Decision Log
+| Date | Decision | Rejected Alternatives | Rationale |
+| --- | --- | --- | --- |
+```
+
+---
+
+## `docs/vault/INTENT.md` (Stage 1 — Lean Binding Contract & `AC-XX` Gate)
 ```markdown
 # Project Intent
 - **Tracks:** `[ ] Web  [ ] Mobile  [ ] ML/AI`
