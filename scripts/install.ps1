@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $GlobalRuleSrc = Join-Path $RepoRoot "rules\GLOBAL_SDD.md"
-$SkillSrc = Join-Path $RepoRoot "skills\sdd-lifecycle"
+$SkillSrc = Join-Path $RepoRoot "skills"
 
 function Install-Rule($Source, $Destination) {
   if (Test-Path -LiteralPath $Destination) {
@@ -33,7 +33,9 @@ function Install-AgentTarget {
   New-Item -ItemType Directory -Force -Path $SkillDest | Out-Null
 
   Install-Rule $GlobalRuleSrc $RuleDest
-  Copy-Item -Recurse -Force (Join-Path $SkillSrc "*") $SkillDest
+  foreach ($skill in @("sdd-lifecycle", "ponytail", "playwright-cli", "teach")) {
+    Copy-Item -LiteralPath (Join-Path $SkillSrc $skill) -Destination $SkillDest -Recurse -Force
+  }
   Write-Host "[OK] Installed SDD for $Name"
   Write-Host "     Rule  : $RuleDest"
   Write-Host "     Skill : $SkillDest"
@@ -42,19 +44,19 @@ function Install-AgentTarget {
 if ($Target -eq "antigravity" -or $Target -eq "all") {
   Install-AgentTarget -Name "Antigravity / Gemini" `
     -RuleDest (Join-Path $HOME ".gemini\config\GEMINI.md") `
-    -SkillDest (Join-Path $HOME ".gemini\config\skills\sdd-lifecycle")
+    -SkillDest (Join-Path $HOME ".gemini\config\skills")
 }
 
 if ($Target -eq "claude" -or $Target -eq "all") {
   Install-AgentTarget -Name "Claude Code" `
     -RuleDest (Join-Path $HOME ".claude\CLAUDE.md") `
-    -SkillDest (Join-Path $HOME ".claude\skills\sdd-lifecycle")
+    -SkillDest (Join-Path $HOME ".claude\skills")
 }
 
 if ($Target -eq "codex" -or $Target -eq "all") {
   Install-AgentTarget -Name "Codex CLI" `
     -RuleDest (Join-Path $HOME ".codex\AGENTS.md") `
-    -SkillDest (Join-Path $HOME ".codex\skills\sdd-lifecycle")
+    -SkillDest (Join-Path $HOME ".codex\skills")
 }
 
 if ($Project -ne "") {
@@ -63,6 +65,8 @@ if ($Project -ne "") {
   New-Item -ItemType Directory -Force -Path (Join-Path $Project "docs\vault") | Out-Null
   New-Item -ItemType Directory -Force -Path (Join-Path $Project ".cursor\rules") | Out-Null
   New-Item -ItemType Directory -Force -Path (Join-Path $Project ".github") | Out-Null
+  New-Item -ItemType Directory -Force -Path (Join-Path $Project ".sdd") | Out-Null
+  Install-Rule (Join-Path $SkillSrc "sdd-lifecycle\scripts\validate-vault.py") (Join-Path $Project ".sdd\validate-vault.py")
 
   $agentsDest = Join-Path $Project "AGENTS.md"
   Install-Rule (Join-Path $RepoRoot "templates\AGENTS.md") $agentsDest

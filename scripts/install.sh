@@ -31,7 +31,7 @@ install_rule() {
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 GLOBAL_RULE_SRC="$REPO_ROOT/rules/GLOBAL_SDD.md"
-SKILL_SRC="$REPO_ROOT/skills/sdd-lifecycle"
+SKILL_SRC="$REPO_ROOT/skills"
 
 install_agent() {
   local name="$1"
@@ -40,26 +40,27 @@ install_agent() {
 
   mkdir -p "$(dirname "$rule_dest")" "$skill_dest"
   install_rule "$GLOBAL_RULE_SRC" "$rule_dest"
-  cp -R "$SKILL_SRC/"* "$skill_dest/"
+  cp -R "$SKILL_SRC/sdd-lifecycle" "$SKILL_SRC/ponytail" "$SKILL_SRC/playwright-cli" "$SKILL_SRC/teach" "$skill_dest/"
   echo "[OK] Installed SDD for $name"
   echo "     Rule  : $rule_dest"
   echo "     Skill : $skill_dest"
 }
 
 if [[ "$TARGET" == "antigravity" || "$TARGET" == "all" ]]; then
-  install_agent "Antigravity / Gemini" "$HOME/.gemini/config/GEMINI.md" "$HOME/.gemini/config/skills/sdd-lifecycle"
+  install_agent "Antigravity / Gemini" "$HOME/.gemini/config/GEMINI.md" "$HOME/.gemini/config/skills"
 fi
 
 if [[ "$TARGET" == "claude" || "$TARGET" == "all" ]]; then
-  install_agent "Claude Code" "$HOME/.claude/CLAUDE.md" "$HOME/.claude/skills/sdd-lifecycle"
+  install_agent "Claude Code" "$HOME/.claude/CLAUDE.md" "$HOME/.claude/skills"
 fi
 
 if [[ "$TARGET" == "codex" || "$TARGET" == "all" ]]; then
-  install_agent "Codex CLI" "$HOME/.codex/AGENTS.md" "$HOME/.codex/skills/sdd-lifecycle"
+  install_agent "Codex CLI" "$HOME/.codex/AGENTS.md" "$HOME/.codex/skills"
 fi
 
 if [[ -n "$PROJECT" ]]; then
-  mkdir -p "$PROJECT/docs/vault" "$PROJECT/.cursor/rules" "$PROJECT/.github"
+  mkdir -p "$PROJECT/docs/vault" "$PROJECT/.cursor/rules" "$PROJECT/.github" "$PROJECT/.sdd"
+  install_rule "$SKILL_SRC/sdd-lifecycle/scripts/validate-vault.py" "$PROJECT/.sdd/validate-vault.py"
   install_rule "$REPO_ROOT/templates/AGENTS.md" "$PROJECT/AGENTS.md"
   install_rule "$REPO_ROOT/templates/CLAUDE.md" "$PROJECT/CLAUDE.md"
   install_rule "$REPO_ROOT/templates/cursor-sdd.mdc" "$PROJECT/.cursor/rules/sdd.mdc"
