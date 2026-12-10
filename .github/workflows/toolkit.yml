@@ -15,4 +15,24 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -v
       - run: python -m unittest discover -s examples/csv-export -v
-      - run: python scripts/validate-vault.py examples/csv-export
+      - run: python scripts/validate-vault.py examples/csv-export --close
+      - run: python -m unittest discover -s examples/ml-classifier -v
+      - run: python scripts/validate-vault.py examples/ml-classifier --close
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r examples/web-form/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m unittest discover -s examples/web-form -v
+        env:
+          SDD_WEB_EVIDENCE_DIR: ${{ runner.temp }}/web-evidence
+      - run: python scripts/validate-vault.py examples/web-form --close
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-evidence
+          path: ${{ runner.temp }}/web-evidence/
+          if-no-files-found: error
