@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 310" width="1120" height="310" role="img" aria-label="Arsitektur Living Vault lintas agen pada dhurva-sdd">
+  <defs>
+    <linearGradient id="vbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#132033"/>
+    </linearGradient>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .h1 { font-size: 16px; font-weight: 700; fill: #f8fafc; }
+      .sub { font-size: 12px; fill: #94a3b8; }
+      .col-title { font-size: 12px; font-weight: 700; letter-spacing: 0.7px; }
+      .item { font-size: 12.5px; font-weight: 600; fill: #e2e8f0; }
+      .desc { font-size: 11px; fill: #94a3b8; }
+      .code { font-size: 11.5px; fill: #34d399; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="310" rx="16" fill="url(#vbg)"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="308.5" rx="15.25" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="28" y="38" class="sans h1">Living Vault Portabel &amp; Ekosistem Multi-Agen</text>
+  <text x="28" y="57" class="sans sub">Semua agen membaca sumber kebenaran Markdown yang sama di repo proyek — berpindah sesi atau agen tanpa kehilangan konteks.</text>
+
+  <!-- Column 1: Coding Agents -->
+  <g transform="translate(28, 78)">
+    <rect width="275" height="204" rx="12" fill="#162235" stroke="#334155"/>
+    <text x="18" y="28" class="sans col-title" fill="#38bdf8">AGEN CODING (GLOBAL / ADAPTER)</text>
+    <rect x="16" y="42" width="243" height="30" rx="7" fill="#0f172a" stroke="#1e293b"/>
+    <text x="28" y="61" class="sans item">Antigravity / Gemini</text>
+    <text x="247" y="61" text-anchor="end" class="mono desc">GEMINI.md</text>
+
+    <rect x="16" y="80" width="243" height="30" rx="7" fill="#0f172a" stroke="#1e293b"/>
+    <text x="28" y="99" class="sans item">Codex CLI</text>
+    <text x="247" y="99" text-anchor="end" class="mono desc">AGENTS.md</text>
+
+    <rect x="16" y="118" width="243" height="30" rx="7" fill="#0f172a" stroke="#1e293b"/>
+    <text x="28" y="137" class="sans item">Claude Code</text>
+    <text x="247" y="137" text-anchor="end" class="mono desc">CLAUDE.md</text>
+
+    <rect x="16" y="156" width="243" height="30" rx="7" fill="#0f172a" stroke="#1e293b"/>
+    <text x="28" y="175" class="sans item">Cursor &amp; GitHub Copilot</text>
+    <text x="247" y="175" text-anchor="end" class="mono desc">thin shims</text>
+  </g>
+
+  <!-- Arrows Left -> Center -->
+  <line x1="305" y1="180" x2="345" y2="180" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3"/>
+  <polygon points="343,175 353,180 343,185" fill="#38bdf8"/>
+
+  <!-- Column 2: Living Vault -->
+  <g transform="translate(355, 78)">
+    <rect width="390" height="204" rx="12" fill="#162235" stroke="#10b981" stroke-width="1.5"/>
+    <text x="18" y="28" class="sans col-title" fill="#34d399">LIVING VAULT (DI REPO PROYEK)</text>
+
+    <rect x="16" y="42" width="174" height="44" rx="8" fill="#0f172a" stroke="#1e293b"/>
+    <text x="26" y="60" class="mono code">AGENTS.md</text>
+    <text x="26" y="76" class="sans desc">Perintah, aturan &amp; keputusan</text>
+
+    <rect x="200" y="42" width="174" height="44" rx="8" fill="#0f172a" stroke="#1e293b"/>
+    <text x="210" y="60" class="mono code">DESIGN / MODEL_SPEC</text>
+    <text x="210" y="76" class="sans desc">Token UI, layar, atau eval ML</text>
+
+    <rect x="16" y="96" width="358" height="44" rx="8" fill="#0f172a" stroke="#1e293b"/>
+    <text x="26" y="114" class="mono code">docs/vault/{CODEBASE, INTENT, UNITS, RELEASE}.md</text>
+    <text x="26" y="130" class="sans desc">Baseline, AC, daftar Bolt, bukti PASS aktual, &amp; rencana rilis</text>
+
+    <rect x="16" y="150" width="358" height="38" rx="8" fill="#0b1220" stroke="#334155"/>
+    <text x="26" y="173" class="mono code">.sdd/validate-vault.py . --close [--unit ID]</text>
+  </g>
+
+  <!-- Arrows Center -> Right -->
+  <line x1="747" y1="180" x2="787" y2="180" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>
+  <polygon points="785,175 795,180 785,185" fill="#f59e0b"/>
+
+  <!-- Column 3: Bundled & Companion Skills -->
+  <g transform="translate(797, 78)">
+    <rect width="295" height="204" rx="12" fill="#162235" stroke="#334155"/>
+    <text x="18" y="28" class="sans col-title" fill="#fbbf24">SKILL BUNDEL &amp; PENDAMPING</text>
+
+    <rect x="16" y="42" width="263" height="44" rx="8" fill="#0f172a" stroke="#1e293b"/>
+    <text x="26" y="60" class="mono code">sdd-lifecycle · sdd-teach</text>
+    <text x="26" y="76" class="sans desc">Orkestrator 5 tahap &amp; penjelasan keputusan</text>
+
+    <rect x="16" y="96" width="263" height="44" rx="8" fill="#0f172a" stroke="#1e293b"/>
+    <text x="26" y="114" class="mono code">ponytail · playwright-cli</text>
+    <text x="26" y="130" class="sans desc">Implementasi minimal &amp; verifikasi browser UI</text>
+
+    <rect x="16" y="150" width="263" height="38" rx="8" fill="#0f172a" stroke="#1e293b"/>
+    <text x="26" y="167" class="sans item">Companion Skills (On-Demand)</text>
+    <text x="26" y="181" class="sans desc">Engineering · UI/AntiSlop · Postgres · Marketing</text>
+  </g>
+</svg>
