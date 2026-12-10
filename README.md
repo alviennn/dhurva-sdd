@@ -4,7 +4,7 @@
 
 # dhurva-sdd
 
-**Toolkit Spec-Driven Development (*SDD*) lintas agen coding — dari ide sampai rilis produksi dengan bukti nyata.**
+**Toolkit Spec-Driven Development (*SDD*) lintas agen coding — dari ide sampai rilis produksi.**
 
 [![Toolkit CI](https://github.com/alviennn/dhurva-sdd/actions/workflows/toolkit.yml/badge.svg)](https://github.com/alviennn/dhurva-sdd/actions/workflows/toolkit.yml)
 [![Lisensi MIT](https://img.shields.io/badge/Lisensi-MIT-10b981.svg)](LICENSE)
