@@ -1,0 +1,21 @@
+id,split,text,label
+T01,train,reset sandi akun,akses
+T02,train,lupa sandi portal,akses
+T03,train,login gagal,akses
+T04,train,akun terkunci,akses
+T05,train,kode login kedaluwarsa,akses
+T06,train,ubah sandi login,akses
+T07,train,pulihkan akses akun,akses
+T08,train,tagihan ganda,tagihan
+T09,train,faktur pembayaran hilang,tagihan
+T10,train,unduh faktur bulanan,tagihan
+T11,train,pembayaran kartu ditolak,tagihan
+T12,train,koreksi tagihan pembayaran,tagihan
+G01,golden,login selalu gagal,akses
+G02,golden,sandi portal kedaluwarsa,akses
+G03,golden,akun saya terkunci,akses
+G04,golden,kode login belum tiba,akses
+G05,golden,faktur bulan lalu,tagihan
+G06,golden,tagihan kartu ganda,tagihan
+G07,golden,pembayaran belum tercatat,tagihan
+G08,golden,nominal terpotong dua kali,tagihan
