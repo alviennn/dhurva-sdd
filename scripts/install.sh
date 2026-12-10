@@ -40,7 +40,7 @@ install_agent() {
 
   mkdir -p "$(dirname "$rule_dest")" "$skill_dest"
   install_rule "$GLOBAL_RULE_SRC" "$rule_dest"
-  cp -R "$SKILL_SRC/sdd-lifecycle" "$SKILL_SRC/ponytail" "$SKILL_SRC/playwright-cli" "$SKILL_SRC/teach" "$skill_dest/"
+  cp -R "$SKILL_SRC/sdd-lifecycle" "$SKILL_SRC/ponytail" "$SKILL_SRC/playwright-cli" "$SKILL_SRC/sdd-teach" "$skill_dest/"
   echo "[OK] Installed SDD for $name"
   echo "     Rule  : $rule_dest"
   echo "     Skill : $skill_dest"

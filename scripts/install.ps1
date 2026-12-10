@@ -33,7 +33,7 @@ function Install-AgentTarget {
   New-Item -ItemType Directory -Force -Path $SkillDest | Out-Null
 
   Install-Rule $GlobalRuleSrc $RuleDest
-  foreach ($skill in @("sdd-lifecycle", "ponytail", "playwright-cli", "teach")) {
+  foreach ($skill in @("sdd-lifecycle", "ponytail", "playwright-cli", "sdd-teach")) {
     Copy-Item -LiteralPath (Join-Path $SkillSrc $skill) -Destination $SkillDest -Recurse -Force
   }
   Write-Host "[OK] Installed SDD for $Name"

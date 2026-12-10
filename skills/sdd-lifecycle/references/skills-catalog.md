@@ -2,7 +2,7 @@
 
 This reference maps companion skills across the 5-Stage SDD Pipeline (`Ground → Intent → Units → Bolts → Release`), the Escape Hatch, and optional Marketing / Growth / GTM work.
 
-- **Bundled with `dhurva-sdd`:** `sdd-lifecycle`, `ponytail`, `playwright-cli`, `teach`.
+- **Bundled with `dhurva-sdd`:** `sdd-lifecycle`, `ponytail`, `playwright-cli`, `sdd-teach`.
 - **Optional external packs (loaded from the active agent's skill catalog when installed):**
   - Top official framework & engineering skills: [anthropics/skills](https://github.com/anthropics/skills) (`frontend-design`), [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (`vercel-react-best-practices`, `vercel-composition-patterns`, `web-design-guidelines`), and [supabase/agent-skills](https://github.com/supabase/agent-skills) (`supabase-postgres-best-practices`).
   - Engineering, UI, Audit & Workflow skills (including Superpowers, Matt Pocock's engineering skills, AntiSlop, Taste Skill, Design Craft/Critique skills, Caveman, CaveCrew, and Figma skills).
@@ -13,7 +13,7 @@ This reference maps companion skills across the 5-Stage SDD Pipeline (`Ground �
 
 | Phase | SDD Stage | Core Skills | Key Gate / Artifact |
 | --- | --- | --- | --- |
-| **Idea** | Stage 0–1 | `sdd-lifecycle`, `teach`, `caveman-explore` / `research`, `brainstorming`, `grilling`, `prototype` (+ `product-marketing`) | `CODEBASE.md` (brownfield), `INTENT.md` + **Gate 1** |
+| **Idea** | Stage 0–1 | `sdd-lifecycle`, `sdd-teach`, `caveman-explore` / `research`, `brainstorming`, `grilling`, `prototype` (+ `product-marketing`) | `CODEBASE.md` (brownfield), `INTENT.md` + **Gate 1** |
 | **Plan** | Stage 2 | `writing-plans`, `codebase-design`, `domain-modeling`, `writing-for-agents`, `migration`, `supabase-postgres-best-practices` (+ `design-taste-frontend`, `frontend-design`, `vercel-composition-patterns`, `antislop*`, `figma-*`) | `UNITS.md`, `DESIGN.md` / `MODEL_SPEC.md`, `AGENTS.md` + **Gate 2** |
 | **Build** | Stage 3a | `ponytail`, `tdd` / `test-driven-development`, `executing-plans`, `lean-build`, `vercel-react-best-practices`, `supabase-postgres-best-practices`, `systematic-debugging` / `diagnosing-bugs` | Minimal 1:1 Bolt code + tests |
 | **Verify** | Stage 3b | `verification-before-completion`, `playwright-cli`, `web-design-guidelines`, `antislop*`, `security-audit`, `scripts/validate-vault.py` | Fresh test/build/screenshot/eval evidence in `UNITS.md` |
@@ -27,7 +27,7 @@ This reference maps companion skills across the 5-Stage SDD Pipeline (`Ground �
 | Skill | Stage | Purpose |
 | --- | --- | --- |
 | `sdd-lifecycle` | All stages | Main 5-stage SDD orchestrator and track selector |
-| `teach` | All stages and Escape Hatch | Explain decisions and evidence in the user's language. Use an interactive example when requested. |
+| `sdd-teach` | All stages and Escape Hatch | Complete SDD explanation, decision brief, root-cause walkthrough, and verification-evidence guide (`references/explanation-formats.md`) |
 | `ponytail` | Stage 3 (Bolts) | Choose the smallest change that reuses existing code/deps and satisfies every approved AC |
 | `playwright-cli` | Stage 3 (Bolts) | Browser automation, responsive screenshots, and live web UI verification |
 
@@ -150,6 +150,7 @@ This reference maps companion skills across the 5-Stage SDD Pipeline (`Ground �
 | `find-skills` | Model-invoked | Discover and install new skills for uncovered workflows |
 | `scaffold-exercises` | Model-invoked | Scaffold course exercise sections with problems, solutions, and explainers |
 | `writing-fragments` / `writing-beats` / `writing-shape` | User-invoked | Explore raw fragments, assemble narrative beats, and shape long-form articles |
+| `teach` | User-invoked | Multi-session stateful learning workspace (`MISSION.md`, `RESOURCES.md`, HTML lessons, `learning-records`, `assets/`) |
 
 ### Design Craft, Visual Audit & Critique Track (Stage 2–3 UI / Design QA)
 Optional specialized visual craft and critique skills (load only the specific lens needed during `DESIGN.md` design reviews or Stage 3 UI QA):

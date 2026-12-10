@@ -13,7 +13,7 @@ description: >-
 Single unified SDD instrument for **Website**, **Mobile**, and **ML/AI** systems—from discovery to production operations.
 
 ## 1. Progressive Disclosure — Load Only What Applies
-Use `teach` throughout all five stages and on the fast path. Explain consequential decisions and show the user how each result was verified.
+Use `sdd-teach` throughout all five stages and on the fast path. Explain consequential decisions and show the user how each result was verified.
 
 **Keep SDD lightweight, useful, and token-efficient:**
 - Accept plain-language requests (never ask the user to memorize skill names) and load at most **1–3 directly relevant skills** per step; skip unrelated tracks and only open `skills-catalog.md` when looking up a specialized skill.
