@@ -13,7 +13,14 @@ description: >-
 Single unified SDD instrument for **Website**, **Mobile**, and **ML/AI** systems—from discovery to production operations.
 
 ## 1. Progressive Disclosure — Load Only What Applies
-At the start of each stage, invoke its applicable installed companion skills. For a new project begin Intent with `brainstorming` and `grilling`. For an existing project begin Ground with `caveman-explore` or `research` when a wide scan is needed, then use the Intent skills. When entering UI design, invoke the applicable installed `design-taste-frontend`, `antislop*`, or `figma-*` skills for the design work alongside the planning skills. If a companion is unavailable, run an equivalent check and record the method and limitations. Use the agent's catalog to resolve each family to a concrete skill.
+Use `teach` throughout all five stages and on the fast path. Explain consequential decisions and show the user how each result was verified.
+
+**Keep SDD lightweight, useful, and token-efficient:**
+- Accept plain-language requests (never ask the user to memorize skill names) and load at most **1–3 directly relevant skills** per step; skip unrelated tracks and only open `skills-catalog.md` when looking up a specialized skill.
+- Keep vault docs (`CODEBASE.md`, `INTENT.md`, `UNITS.md`, `AGENTS.md`) to dense 1-screen tables and log verification as `<command> → <pass/fail summary>` (no raw log dumps).
+- Offload wide repo exploration or isolated sub-tasks to `caveman-explore`, `cavecrew`, or `research` subagents; use targeted line-range reads for large files, recommend a fresh session (or `/compact`) after Gate 2 and between major Units, and use the Escape Hatch for small fixes.
+
+At the start of each stage, invoke its applicable installed companion skills. For a new project begin Intent with `brainstorming` and `grilling` (and `prototype` if a quick proof is needed). For an existing project begin Ground with `caveman-explore`, `research`, or `investigate-first` when a wide scan or diagnosis is needed, then use the Intent skills. When entering UI or web engineering, invoke the applicable installed `design-taste-frontend`, `frontend-design`, `vercel-composition-patterns`, `vercel-react-best-practices`, `web-design-guidelines`, `antislop*`, or `figma-*` skills alongside the planning/verification skills (and `supabase-postgres-best-practices` for Postgres/Supabase schemas and queries). For marketing, CRO, SEO, analytics, or go-to-market scope, start with `product-marketing` and load only the matching `marketingskills` entries for the active stage. See [skills-catalog.md](./references/skills-catalog.md) for the full stage-by-stage companion catalog (including Matt Pocock engineering skills, Superpowers, Anthropic/Vercel/Supabase official skills, AntiSlop, Caveman, and `coreyhaines31/marketingskills`). If a companion is unavailable, run an equivalent check and record the method and limitations. Use the agent's catalog to resolve each family to a concrete skill.
 
 Do **not** load every reference file. Read only the track(s) matching the active project:
 - **Always on project start / new vault:** [vault-templates.md](./references/vault-templates.md)
@@ -25,6 +32,7 @@ Do **not** load every reference file. Read only the track(s) matching the active
 - **Screen or flow design:** [ui-screens.md](./references/ui-screens.md). Connect each changed screen to its task, state transitions, fixtures, and implementation evidence.
 - **ML / AI / LLM / RAG / Agents / Data:** [ml-ai.md](./references/ml-ai.md)
 - **Choosing acceptance and release checks:** [standards.md](./references/standards.md) maps primary sources to evidence for each domain.
+- **Selecting companion skills (engineering, UI, review, debugging, or Marketing/GTM):** [skills-catalog.md](./references/skills-catalog.md) maps all installed companion skills and `coreyhaines31/marketingskills` to Stages 0–4 and Escape Hatch.
 - **Before staging / production launch:** [production.md](./references/production.md)
 
 *(Hybrid projects—e.g. Mobile + Web API + AI backend—load the relevant tracks only as each Unit enters Stage 2/3.)*
@@ -61,22 +69,26 @@ Choose the entry point from the actual workspace. A repository containing only a
 
 Record the approved revision for each gate. For a changed AC, log the delta and approval, reopen impacted Bolts, and replace superseded evidence after rerunning checks.
 
-### Stage 3: Bolts (Iterative Build, Audit & Living Vault Sync)
+### Stage 3: Bolts (Iterative Build, Verify, Review & Living Vault Sync)
 For each Bolt in `docs/vault/UNITS.md`:
-1. **Execute 1:1** against the locked specs (`tdd`, `executing-plans`).
+1. **Build 1:1** against the locked specs (`tdd`, `executing-plans`, `lean-build`). For implementation, invoke `ponytail` to choose the smallest change that meets every approved acceptance criterion.
 2. **Pause & Align** using multiple-choice options (`(Recommended)` first) on any uncovered trade-off, edge case, or scope change.
-3. **Verify with fresh evidence** in the current turn:
+3. **Verify with fresh evidence** in the current turn (`verification-before-completion`):
    - Code: build, typecheck, lint, unit/integration tests.
-   - UI (Web/Mobile): real desktop + mobile/device screenshots + accessibility/contrast checks.
+   - Browser UI: invoke `playwright-cli` to exercise the changed flow and its recovery state at the approved viewports. Run the relevant existing end-to-end tests and link the result to the Bolt acceptance criterion.
+   - UI (Web/Mobile): real desktop + mobile/device screenshots + accessibility/contrast checks (`antislop*`, `web-design-guidelines`).
+   - React / Postgres (when applicable): apply `vercel-react-best-practices` and `supabase-postgres-best-practices` during build and diff review.
    - ML/AI: reproducible eval run against golden dataset (quality, latency, cost, failure cases).
-   - Security: targeted security audit on auth, inputs, secrets, permissions, and prompt/data boundaries.
-4. **Sync Living Vault:** Update Bolt/Unit status, changed schemas/interfaces, and any new user rules in `docs/vault/` and root `AGENTS.md`.
+   - Security: targeted `security-audit` on auth, inputs, secrets, permissions, and prompt/data boundaries.
+4. **Review & Integrate:** Run two-axis `code-review` (Standards + Spec) against the base commit/branch (or `requesting-code-review` / `caveman-review`) and resolve findings. When closing a Unit or preparing a PR, run the installed validator from the project root. For a bootstrapped project use `python .sdd/validate-vault.py . --close --unit 1` (replace 1 with the Unit ID). For a global-only install use the same arguments with `scripts/validate-vault.py` inside the installed lifecycle skill. Use the default mode when checking plan structure. Then use `finishing-a-development-branch` and `pr`.
+5. **Sync Living Vault:** Update Bolt/Unit status, evidence, changed schemas/interfaces, and any new user rules in `docs/vault/` and root `AGENTS.md`.
 
 ### Stage 4: Production Release & Operations (*Release Gate*)
 1. Load [production.md](./references/production.md).
-2. Complete the full pre-flight audit (security, env/secrets parity, migrations + rollback, CI/CD, observability/alerts, track-specific launch checks).
-3. Write `docs/vault/RELEASE.md` with fresh verification evidence, rollback procedure, and post-deploy smoke test results.
-4. **Gate 3 (Launch Approval):** Never deploy, push production tags, or submit store builds without explicit user confirmation.
+2. Rerun the acceptance checks, inspect their actual results, and run the validator with `--close` across the whole project and complete the full pre-flight audit (`security-audit`, env/secrets parity, migrations + rollback, CI/CD, observability/alerts, track-specific launch checks).
+3. Use `wizard` for human-only infrastructure, secrets, or cutover steps, `pr` for the release PR with before/after evidence, and GTM launch skills (`launch`, `directory-submissions`, `marketing-loops`) when shipping a public launch.
+4. Write `docs/vault/RELEASE.md` with fresh verification evidence, rollback procedure, and post-deploy smoke test results.
+5. **Gate 3 (Launch Approval):** Never deploy, push production tags, or submit store builds without explicit user confirmation. After post-deploy smoke tests pass, optionally run `/retro` to fold lessons back into `AGENTS.md` and automated checks.
 
 ---
 

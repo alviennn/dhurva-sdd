@@ -110,17 +110,19 @@ Saat muncul pilihan yang memengaruhi perilaku, agen mengajukan 1–3 pertanyaan 
 
 ## Pemanggilan skill
 
-**Panggil `sdd-lifecycle` saat memulai pekerjaan SDD.** Pada awal setiap tahap, agen memanggil skill pendamping terpasang yang sesuai sebelum mengerjakan artefaknya. Referensi Markdown menyediakan prosedur, checklist, dan template untuk pekerjaan tersebut.
+**Panggil `sdd-lifecycle` saat memulai pekerjaan SDD.** Gunakan `teach` di semua tahap dan tugas jalur cepat agar pengguna memahami perubahan, alasan keputusan penting, dan bukti hasilnya. Pada awal setiap tahap, agen memanggil skill pendamping terpasang yang sesuai sebelum mengerjakan artefaknya. Referensi Markdown menyediakan prosedur, checklist, dan template untuk pekerjaan tersebut.
 
 | Tahap | Skill yang dirujuk oleh aturan |
 | --- | --- |
-| Ground | `sdd-lifecycle`, serta `caveman-explore` atau `research` untuk penelusuran luas |
-| Intent | `sdd-lifecycle`, `brainstorming`, `grilling` |
-| Units & Design | `sdd-lifecycle`, `writing-plans`, `codebase-design`, `domain-modeling`, `writing-for-agents`. Untuk UI, pilih `design-taste-frontend` serta anggota keluarga `antislop*` dan `figma-*` yang sesuai. |
-| Bolts | `executing-plans`, `tdd` atau `test-driven-development`, `antislop`, `security-audit`, `verification-before-completion` |
-| Release | `sdd-lifecycle` bersama referensi produksi, `security-audit`, `verification-before-completion` |
+| Ground | `sdd-lifecycle`, serta `caveman-explore`, `research`, atau `investigate-first` untuk penelusuran luas/diagnosis (+ `product-marketing` bila ada lingkup marketing/GTM) |
+| Intent | `sdd-lifecycle`, `brainstorming`, `grilling` (+ `prototype` bila butuh pembuktian cepat; + `customer-research`, `pricing` untuk lingkup produk/GTM) |
+| Units & Design | `sdd-lifecycle`, `writing-plans`, `codebase-design`, `domain-modeling`, `writing-for-agents` (+ `migration`, `supabase-postgres-best-practices` untuk DB/Postgres). Untuk UI/React, pilih `design-taste-frontend`, `frontend-design`, `vercel-composition-patterns`, `antislop*`, dan `figma-*`. Untuk halaman/konversi marketing, gunakan `site-architecture`, `copywriting`, `cro`, `onboarding`. |
+| Bolts | `playwright-cli` untuk pengujian UI web, `ponytail`, `executing-plans`, `lean-build`, `tdd` atau `test-driven-development`, `antislop`, `code-review`, `security-audit`, `verification-before-completion`, `finishing-a-development-branch`, `pr` (+ `vercel-react-best-practices`, `web-design-guidelines`, `supabase-postgres-best-practices` untuk Web/React/Postgres; + `diagnosing-bugs`/`surgical-patch`/`safe-refactor` bila relevan; + `seo-audit`, `schema`, `ai-seo`, `analytics`, `conversion-tracking` untuk web/SEO/tracking) |
+| Release | `sdd-lifecycle` bersama referensi produksi, `security-audit`, `verification-before-completion`, `pr`, `wizard` (+ `launch`, `directory-submissions`, `marketing-loops` untuk rilis GTM) |
 
-Skill yang dibundel installer adalah **`sdd-lifecycle`**. Ketersediaan skill pendamping bergantung pada katalog agen. Pola seperti `figma-*` merujuk ke skill konkret yang cocok dengan tugas. Jika suatu skill atau alat tidak tersedia, catat keterbatasan yang memengaruhi hasil dan jalankan pemeriksaan yang dapat dilakukan. Muat hanya referensi yang relevan dengan Unit aktif. [Panduan skill](skills/sdd-lifecycle/SKILL.md)
+Skill yang dibundel installer adalah **`sdd-lifecycle`**, **`ponytail`**, **`playwright-cli`**, dan **`teach`**, masing-masing dalam folder tersendiri di direktori skills agen. Saat Bolt implementasi, Ponytail memprioritaskan penggunaan ulang kode dan dependensi yang tersedia sesuai spesifikasi yang disetujui. [Sumber Ponytail (MIT)](https://github.com/DietrichGebert/ponytail/tree/025dd5eee267e68e46ea0ef5cfdfe55b8f8c2f60/skills/ponytail). Ketersediaan skill pendamping (termasuk skill resmi dari [anthropics/skills](https://github.com/anthropics/skills), [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), [supabase/agent-skills](https://github.com/supabase/agent-skills), pack engineering Matt Pocock, Superpowers, AntiSlop, Caveman, serta [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills)) bergantung pada katalog agen. Pemetaan lengkap seluruh skill pendamping per tahap dan mode pemanggilannya tersedia di [Katalog skill pendamping](skills/sdd-lifecycle/references/skills-catalog.md). Pola seperti `figma-*` merujuk ke skill konkret yang cocok dengan tugas. Jika suatu skill atau alat tidak tersedia, catat keterbatasan yang memengaruhi hasil dan jalankan pemeriksaan yang dapat dilakukan. Muat hanya referensi yang relevan dengan Unit aktif. [Panduan skill](skills/sdd-lifecycle/SKILL.md)
+
+Untuk menguji alur web, gunakan CLI dari instalasi Playwright proyek jika tersedia. Untuk memasang perintah mandiri, jalankan `npm install -g @playwright/cli`. Siapkan browser yang akan diuji. Catat hasil interaksi dan tautkan bukti ke kriteria penerimaan Bolt. [Skill Playwright CLI dari Microsoft](https://github.com/microsoft/playwright-cli/tree/783ef86e2b59985e5af2d0056c64801266c8e0a9/skills/playwright-cli)
 
 ## Isi Living Vault
 
@@ -179,7 +181,9 @@ Jika tes baseline sudah gagal, rekam kegagalannya sebelum mengubah kode. Bila kr
 
 ### Memeriksa vault dan perubahan spesifikasi
 
-Dari checkout toolkit, jalankan `python scripts/validate-vault.py <folder-proyek>` dengan Python 3. Pemeriksaan membaca daftar AC di INTENT dan tabel Bolt di UNITS sesuai template. Exit code 1 menandakan referensi, status, atau bukti bermasalah. Pemeriksaan struktur ini melengkapi pengujian fitur. Jika AC yang sudah disetujui berubah, catat perilaku lama dan baru, persetujuan serta revisinya, buka kembali Bolt terkait, dan jalankan ulang pemeriksaannya. [Contoh ekspor CSV yang bisa dijalankan](examples/csv-export/README.md)
+Dari proyek yang disiapkan dengan installer, jalankan `python .sdd/validate-vault.py .` untuk memeriksa struktur rencana. Tambahkan `--close --unit 1` untuk menutup Unit 1 atau `--close` untuk seluruh proyek. Pada instalasi global tanpa bootstrap proyek, gunakan `scripts/validate-vault.py` di folder skill `sdd-lifecycle` terpasang dengan argumen yang sama. Saat menutup pekerjaan, jalankan tes lalu catat `PASS: <perintah atau artefak dan hasil aktual>` pada setiap Bolt yang selesai. Validator memeriksa catatan tersebut. Pembuktian perilaku berasal dari tes atau observasi yang dirujuk.
+
+Dari checkout toolkit, jalankan `python scripts/validate-vault.py <folder-proyek>` dengan Python 3. Pemeriksaan membaca daftar AC di INTENT dan tabel Bolt di UNITS sesuai template. Exit code 1 menandakan referensi, status, atau bukti bermasalah. Pemeriksaan struktur ini melengkapi pengujian fitur. Jika AC yang sudah disetujui berubah, catat perilaku lama dan baru, persetujuan serta revisinya, buka kembali Bolt terkait, dan jalankan ulang pemeriksaannya. Contoh yang bisa dijalankan: [Ekspor CSV](examples/csv-export/README.md) · [Web UI Pratinjau Judul](examples/web-form/README.md) · [Evaluasi ML Offline](examples/ml-classifier/README.md).
 
 ## Handoff dan penggunaan harian
 
@@ -220,7 +224,7 @@ Sebelum berpindah sesi, simpan Bolt aktif, revisi, perubahan lokal, hasil terakh
 | --- | --- |
 | [rules/GLOBAL_SDD.md](rules/GLOBAL_SDD.md) | Aturan global, pemanggilan skill, tahapan, persetujuan, bukti, dan jalur cepat |
 | [skills/sdd-lifecycle/SKILL.md](skills/sdd-lifecycle/SKILL.md) | Titik masuk skill dan pemilihan referensi |
-| [skills/sdd-lifecycle/references/](skills/sdd-lifecycle/references/) | Alur proyek, web, mobile, ML/AI, produksi, design system, layar, vault, dan multi-agent |
+| [skills/sdd-lifecycle/references/](skills/sdd-lifecycle/references/) | Alur proyek, web, mobile, ML/AI, produksi, design system, layar, vault, multi-agent, standar, dan katalog skill pendamping |
 | [templates/AGENTS.md](templates/AGENTS.md) | Aturan proyek yang dapat digunakan lintas agen |
 | [templates/CLAUDE.md](templates/CLAUDE.md), [Cursor](templates/cursor-sdd.mdc), [Copilot](templates/copilot-instructions.md) | Adapter proyek menuju instruksi bersama |
 | [scripts/](scripts/) | Installer PowerShell dan Bash |

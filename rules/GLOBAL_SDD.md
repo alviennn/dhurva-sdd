@@ -2,7 +2,7 @@
 
 For every **new project, brownfield feature, major redesign, or multi-module task** (across **Website, Mobile, or ML/AI**), follow this **5-Stage SDD Pipeline (`Ground → Intent → Units → Bolts → Release`)** using the **`sdd-lifecycle`** skill installed for the active agent and installed global skills. Specifications—not ad-hoc prompts—are the single source of truth.
 
-> **Start each SDD stage with its skills.** Invoke `sdd-lifecycle` at project intake. Before doing the work of each stage, invoke the applicable installed skills in its **Skills** list below using the active agent's skill mechanism. Resolve wildcard families to concrete installed skills for the task. If a companion is unavailable, use the project’s equivalent tool or manual procedure. Record the actual tool, result, and any unverified scope. Then consult the matching lifecycle references for the deliverable.
+> **Start each SDD stage with its skills.** Invoke `sdd-lifecycle` at project intake. Apply `teach` across every stage and Escape Hatch task to explain consequential decisions, outcomes, and verification in the user's language. Before doing the work of each stage, invoke the applicable installed skills in its **Skills** list below using the active agent's skill mechanism (see `references/skills-catalog.md` for the full companion map across engineering, UI, debugging, review, and `coreyhaines31/marketingskills` GTM tracks). Resolve wildcard families to concrete installed skills for the task. If a companion is unavailable, use the project’s equivalent tool or manual procedure. Record the actual tool, result, and any unverified scope. Then consult the matching lifecycle references for the deliverable.
 
 ---
 
@@ -30,19 +30,19 @@ Select the starting stage from the workspace. Use `references/project-workflows.
 - **Existing project (brownfield).** Start at Ground whenever implementation, shared configuration, or data contracts constrain the work, including a new module inside an existing application. Read local instructions and trace one affected workflow through its callers, data, and tests. Record current behavior and a relevant baseline check before editing. Reuse project conventions, preserve unrelated user edits, and verify both the requested change and affected existing behavior.
 
 ### Stage 0: Brownfield Codebase Grounding — *Binding Gate* (Existing Repos Only)
-- **Skills:** `sdd-lifecycle`, `caveman-explore` / `research` (for wide scans)
+- **Skills:** `sdd-lifecycle`, `caveman-explore` / `research` / `investigate-first` (for wide scans or unknown behavior) (+ `product-marketing` first when marketing/GTM scope applies)
 - **Deliverable:** Inspect the real codebase and create/refresh **`docs/vault/CODEBASE.md`** (stack, directory map, existing patterns/conventions, data models, APIs, build/test commands, constraints).
 - **Binding Gate:** All subsequent Intent, Units, and Bolts are strictly bound to `CODEBASE.md`. Never propose patterns, libraries, or paths that contradict the grounded codebase without explicit user approval. *(Skip Stage 0 for brand-new greenfield projects.)*
 
 ### Stage 1: Intent (Brainstorming & Discovery)
-- **Skills:** `sdd-lifecycle`, `brainstorming`, `grilling`
+- **Skills:** `sdd-lifecycle`, `brainstorming`, `grilling` (+ `prototype` when a quick throwaway proof settles a design question; + `product-marketing`, `customer-research`, `pricing` for GTM/growth scope)
 - **Deliverable:** Clarify business goals, users, platform track(s) (Web / Mobile / ML-AI), constraints, stack, and references via multiple-choice batches, then write **`docs/vault/INTENT.md`** (goal, audience, in-scope, non-goals, confirmed domain facts, measurable acceptance criteria).
 - **Gate 1:** Wait for explicit user approval of `INTENT.md` before Stage 2.
 
 ### Stage 2: Units, Specs & Design System
 - Select applicable criteria from the skill’s `references/standards.md`. Link each consequential requirement to a source/version, acceptance criterion, and verification procedure.
 - **Human-facing UI:** Follow the installed lifecycle skill's `references/ui-design-system.md` and `references/ui-screens.md` for the affected scope. At Gate 2, review the user flow, system decisions, screen layouts, and recovery states. During each UI Bolt, compare the implementation with the approved design and exercise its interactions. API-only work uses the API contract.
-- **Skills:** `sdd-lifecycle` (matching track: `web.md` / `mobile.md` / `ml-ai.md`), `writing-plans`, `codebase-design`, `domain-modeling`, `writing-for-agents` (+ `design-taste-frontend`, `antislop*`, `figma-*` for UI projects)
+- **Skills:** `sdd-lifecycle` (matching track: `web.md` / `mobile.md` / `ml-ai.md`), `writing-plans`, `codebase-design`, `domain-modeling`, `writing-for-agents` (+ `migration`, `supabase-postgres-best-practices` for DB/Postgres; + `design-taste-frontend`, `frontend-design`, `vercel-composition-patterns`, `antislop*`, `figma-*` for UI/React projects; + `site-architecture`, `copywriting`, `cro`, `onboarding` for marketing/conversion scope)
 - **Deliverables** (keep all vault files lean, structured in dense tables/bullets):
   1. **`docs/vault/UNITS.md`**: decompose Intent into discrete, independently verifiable **Units** (scope, interfaces, dependencies, risks, edge cases, ordered **Bolt** breakdown, and checkable acceptance criteria).
   2. **Track Spec:**
@@ -54,16 +54,17 @@ Select the starting stage from the workspace. Use `references/project-workflows.
 
 Record the approved spec revision at each gate. If an approved AC changes, log its old and new behavior in `INTENT.md`, request approval of the change, reopen affected Bolts in `UNITS.md`, and rerun their evidence before closure.
 
-### Stage 3: Bolts (Focused Execution, Audit & Sync)
-- **Skills:** `executing-plans`, `tdd` / `test-driven-development`, `antislop`, `security-audit`, `verification-before-completion`
+### Stage 3: Bolts (Focused Build, Verify, Review & Sync)
+- **Skills:** `ponytail`, `playwright-cli` (web UI verification), `executing-plans`, `lean-build`, `tdd` / `test-driven-development`, `antislop`, `code-review`, `security-audit`, `verification-before-completion`, `finishing-a-development-branch`, `pr` (+ `vercel-react-best-practices`, `web-design-guidelines` for React/Web UI; + `supabase-postgres-best-practices` for Postgres/RLS; + `diagnosing-bugs` / `systematic-debugging` / `surgical-patch` / `safe-refactor` as needed; + `seo-audit`, `schema`, `ai-seo`, `analytics`, `conversion-tracking` when SEO/measurement applies)
 - **Execution Loop (per Bolt):**
-  1. **Execute 1:1:** Implement one tight, verifiable Bolt strictly against the Living Vault specs.
+  1. **Build 1:1:** Implement one tight, verifiable Bolt strictly against the Living Vault specs (`ponytail`, `tdd`).
   2. **Align on surprises:** Trigger the **Interactive Decision Protocol** (`ask_question` + `(Recommended)` first) on any uncovered choice.
-  3. **Verify with fresh evidence:** Run build, typecheck, tests, desktop+mobile screenshots (UI) or golden eval run (ML/AI), plus `antislop` and `security-audit` checks.
-  4. **Sync the Living Vault:** Update Bolt/Unit status, changed architecture/interfaces, and any new decisions in `docs/vault/` and root `AGENTS.md` before moving to the next Bolt.
+  3. **Verify with fresh evidence:** Run build, typecheck, lint, tests, `playwright-cli` / desktop+mobile screenshots (UI) or golden eval run (ML/AI), plus `antislop` and `security-audit` checks.
+  4. **Review & integrate:** Run two-axis `code-review` (Standards + Spec) on the diff, resolve findings, verify vault integrity (use `--close --unit <id>` when closing a Unit and `--close` for the whole project), and use `finishing-a-development-branch` / `pr` when ready to merge.
+  5. **Sync the Living Vault:** Update Bolt/Unit status, evidence, changed architecture/interfaces, and any new decisions in `docs/vault/` and root `AGENTS.md` before moving to the next Bolt.
 
 ### Stage 4: Production Release & Operations — *Release Gate*
-- **Skills:** `sdd-lifecycle` (`production.md`), `security-audit`, `verification-before-completion`
+- **Skills:** `sdd-lifecycle` (`production.md`), `security-audit`, `verification-before-completion`, `pr`, `wizard` (for human-only infra/secrets/cutover steps) (+ `launch`, `directory-submissions`, `marketing-loops` for GTM launches; `/retro` post-ship to improve repo rules/checks)
 - **Deliverable:** Complete security, env/secrets parity, migration + rollback plan, CI/CD, observability/alerts, and track-specific launch checks, then write **`docs/vault/RELEASE.md`**.
 - **Gate 3 (Launch Approval):** Always confirm explicitly with the user before deploying to production, pushing release tags, or submitting store builds, then run post-deploy smoke tests and record results in `RELEASE.md`.
 
@@ -77,17 +78,17 @@ Record the approved spec revision at each gate. If an approved AC changes, log i
 
 ---
 
-## 5. Safety Guardrails & Token Efficiency
+## 5. Safety Guardrails, Practicality & Token Efficiency
 - **Safety:** Ask before destructive/irreversible actions (deleting files/branches, force-pushing, schema drops, production deploys). Never hardcode or commit secrets, tokens, or `.env` files.
-- **Lead with the answer:** Skip filler; summarize newly written files in 2–4 bullets with clickable `file:///` links instead of repeating their contents.
-- **Targeted reads & parallel calls:** Use `StartLine`/`EndLine` or search for files >250 lines; batch independent read/search/edit calls in parallel (keep Figma mutations sequential).
-- **Offload wide scans:** Delegate broad codebase exploration to `research` or `caveman-explore` subagents.
-- **Phase-boundary hygiene:** Keep Living Vault docs compact (tables/bullets) and recommend a fresh chat after Gate 2 or between major Units—or `/compact` when context grows long.
+- **Practicality & minimal skill load:** Accept plain-language requests (never require memorized skill names). Load at most **1–3 directly relevant skills** per step and only the active track reference (skip `skills-catalog.md` unless a niche skill is needed; skip UI/marketing/DB skills when untouched). Only create `DESIGN.md` / `MODEL_SPEC.md` / `RELEASE.md` when that scope applies.
+- **Token-saving reads & delegation:** Batch independent read/search/edit calls in parallel (keep Figma mutations sequential). Use targeted `StartLine`/`EndLine` reads for files >250 lines. Offload broad scans, multi-file lookups, or diffs to `caveman-explore`, `cavecrew`, or `research` subagents so raw file reads stay out of the main context.
+- **Compact output & vault hygiene:** Lead with the answer; summarize newly written files in 2–4 bullets with clickable `file:///` links instead of echoing contents. Keep Living Vault docs to dense 1-screen tables and record evidence as `<command> → <pass/fail summary>` (never paste raw logs or full diffs). Use `caveman` when terse output is requested and `caveman-compress` if `AGENTS.md`/`CLAUDE.md` grows bulky.
+- **Phase-boundary resets:** Recommend a fresh chat (or `/compact` / `handoff`) right after Gate 2 and between major Units so long sessions do not snowball input tokens.
 
 ---
 
 ## 6. Escape Hatch (Skip SDD Gates)
 Go straight to focused execution (while still keeping Anti-Hallucination & Safety Guardrails active) when:
 - The user asks a pure question, explanation, or quick lookup.
-- The task is a small bug fix, typo, single-file tweak, or tool/skill install (use `systematic-debugging` / `surgical-patch`).
+- The task is a small bug fix, typo, single-file tweak, or tool/skill install (use `systematic-debugging` / `diagnosing-bugs` / `surgical-patch`).
 - The user explicitly instructs to skip gates (e.g., *"langsung coding"*, *"skip spec"*, *"perbaiki langsung"*).

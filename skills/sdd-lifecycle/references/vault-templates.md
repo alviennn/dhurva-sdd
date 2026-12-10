@@ -64,7 +64,7 @@ Use these compact skeletons when creating files in `docs/vault/` and root `AGENT
 
 | Bolt | Criteria | Description | Track | Status | Verification Evidence |
 | --- | --- | --- | --- | --- | --- |
-| B1.1 | AC-01 | `<tight slice>` | Web/Mobile/ML | `todo / in-progress / done` | `<revision, command or artifact, observed result>` |
+| B1.1 | AC-01 | `<tight slice>` | Web/Mobile/ML | `todo / in-progress / done` | `<on success: PASS: command or artifact and observed result>` |
 
 ## Resume an Incomplete Bolt
 - **Bolt / revision / local edits:** `<current state>`
@@ -77,7 +77,7 @@ Use these compact skeletons when creating files in `docs/vault/` and root `AGENT
 ## `AGENTS.md` (Universal Project Rules & Do-Not-Repeat Memory)
 ```markdown
 # Project Agent Rules
-- **Source of Truth:** `docs/vault/{CODEBASE,INTENT,UNITS,RELEASE}.md`, `DESIGN.md` / `MODEL_SPEC.md`.
+- **Source of Truth:** `docs/vault/{CODEBASE,INTENT,UNITS,RELEASE}.md`, `DESIGN.md` / `docs/vault/MODEL_SPEC.md`.
 - **Commands:** Build `<cmd>` | Test `<cmd>` | Lint `<cmd>` | Typecheck `<cmd>`
 - **Third-Party Boundaries:** `<what is external/managed vs custom>`
 

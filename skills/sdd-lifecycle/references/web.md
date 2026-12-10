@@ -2,6 +2,8 @@
 
 Load this track during **Stage 2 (Units & Design)** and **Stage 3 (Bolts)** for marketing sites, SaaS apps, e-commerce storefronts, dashboards, and web APIs.
 
+> **Companion Skills (load only what matches the stack):** Stage 2 uses `design-taste-frontend` / `frontend-design` (UI direction), `vercel-composition-patterns` (React component architecture), `supabase-postgres-best-practices` (Postgres/RLS schema design), and `antislop*`. Stage 3 uses `vercel-react-best-practices` (React/Next.js performance), `web-design-guidelines` (100+ Web Interface & WCAG checks), `playwright-cli` (browser flows), and `supabase-postgres-best-practices` (queries/indexes/RLS).
+
 ## 1. Architecture & Contract Checklist (Stage 2)
 - **Rendering & Routing:** Confirm SSR / SSG / SPA / ISR strategy, route map, auth-guarded routes, and 404/error boundaries.
 - **API & Data Contracts:** Lock request/response schemas, pagination/filtering, caching/revalidation, optimistic updates, and error shapes in `UNITS.md`.
