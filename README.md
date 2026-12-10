@@ -1,233 +1,331 @@
+<div align="center">
+
+<img src="assets/dhurva-banner.png" alt="dhurva tech — dhurva-sdd Spec-Driven Development Toolkit" width="100%" />
+
 # dhurva-sdd
 
-**dhurva-sdd membantu developer dan agen coding menyepakati perilaku yang ingin dibangun, mengerjakannya dalam langkah kecil, dan menyimpan bukti bahwa hasilnya sesuai.** Alurnya adalah **Ground → Intent → Units & Design → Bolts → Release**. Proyek baru mulai dari Intent. Pekerjaan pada sistem yang sudah berjalan mulai dari Ground.
+**Toolkit Spec-Driven Development (*SDD*) lintas agen coding — dari ide sampai rilis produksi dengan bukti nyata.**
 
-Toolkit berisi aturan Markdown, skill `sdd-lifecycle`, referensi per domain, template instruksi agen, serta installer PowerShell dan Bash. Agen menjalankan build, tes, dan pemeriksaan memakai alat milik proyek. Keputusan dan hasilnya disimpan di repo sehingga developer lain atau agen lain bisa melanjutkan pekerjaan.
+[![Toolkit CI](https://github.com/alviennn/dhurva-sdd/actions/workflows/toolkit.yml/badge.svg)](https://github.com/alviennn/dhurva-sdd/actions/workflows/toolkit.yml)
+[![Lisensi MIT](https://img.shields.io/badge/Lisensi-MIT-10b981.svg)](LICENSE)
+[![Multi-Agen](https://img.shields.io/badge/Agen-Antigravity%20%7C%20Codex%20%7C%20Claude%20%7C%20Cursor%20%7C%20Copilot-0f172a.svg)](#arsitektur-living-vault--multi-agen)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-38bdf8.svg)](#validasi-vault--contoh-yang-bisa-dijalankan)
 
-## Isi panduan
+[Mulai Cepat](#mulai-cepat) · [Alur 5 Tahap](#alur-5-tahap--3-gerbang-persetujuan) · [Instalasi](#instalasi--pembaruan) · [Living Vault](#arsitektur-living-vault--multi-agen) · [Skill & Ekosistem](#skill-bundel--ekosistem-pendamping) · [Contoh Runnable](#validasi-vault--contoh-yang-bisa-dijalankan) · [Peta Repo](#peta-repository)
 
-- [Mulai cepat](#mulai-cepat) · [Instalasi dan pembaruan](#instalasi-dan-pembaruan)
-- [Memilih jalur proyek](#memilih-jalur-proyek) · [Lima tahap dan persetujuannya](#lima-tahap-dan-persetujuannya)
-- [Pemanggilan skill](#pemanggilan-skill) · [Isi Living Vault](#isi-living-vault)
-- [Desain UI dari sistem sampai layar](#desain-ui-dari-sistem-sampai-layar) · [Track pengembangan](#track-pengembangan)
-- [Contoh satu fitur sampai rilis](#contoh-satu-fitur-sampai-rilis) · [Handoff dan penggunaan harian](#handoff-dan-penggunaan-harian)
-- [Pemecahan masalah](#pemecahan-masalah) · [Peta repository](#peta-repository)
+</div>
 
-## Mulai cepat
+---
 
-1. Siapkan Git untuk mengambil toolkit, PowerShell atau Bash untuk menjalankan installer, dan agen coding pilihanmu. Clone toolkit ke folder tersendiri.
-2. Pilih target instalasi. Installer mempertahankan file aturan yang sudah ada. Pesan `[KEEP]` menunjukkan file berbeda yang perlu dibandingkan dan digabung secara manual.
-3. Jalankan installer dari folder toolkit. Buka **folder aplikasi yang akan dikerjakan** di agen. Bootstrap proyek bersifat opsional dan berguna untuk menyimpan instruksi lintas agen di repo tim.
-4. Berikan satu permintaan konkret. Pada proyek baru, hasil pertama yang ditinjau adalah tujuan dan kriteria penerimaan. Pada proyek existing, periksa dahulu ringkasan perilaku saat ini dan bukti awal.
+**`dhurva-sdd`** membantu developer dan agen coding menyepakati perilaku yang ingin dibangun sebelum menulis kode, mengerjakannya dalam langkah kecil (**Bolt**), memverifikasi hasilnya dengan alat milik proyek, dan menyimpan seluruh keputusan di dalam repo agar developer atau agen lain bisa langsung melanjutkan pekerjaan tanpa kehilangan konteks.
+
+| Prinsip Inti | Nilai Praktis Saat Development |
+| --- | --- |
+| **Spesifikasi, bukan prompt acak** | Alur terstruktur **Ground → Intent → Units & Design → Bolts → Release** dengan 3 gerbang persetujuan eksplisit (**Gate 1–3**). |
+| **Bukti nyata sebelum klaim selesai** | Setiap Bolt wajib terhubung ke kriteria penerimaan (**AC**) dan bukti `PASS:` yang dapat dicek ulang dengan `validate-vault.py --close`. |
+| **Portabel lintas agen & hemat token** | Seluruh memori proyek hidup sebagai Markdown ringkas (**Living Vault**), memuat maksimal 1–3 skill relevan per langkah, dan aman di-reset antar fase. |
+| **Cakupan multi-domain** | Mendukung **Web & API**, **Mobile**, **ML/AI**, serta **Produksi**, lengkap dengan jalur cepat (*Escape Hatch*) untuk perbaikan kecil. |
+
+---
+
+## Alur 5 Tahap & 3 Gerbang Persetujuan
+
+<p align="center">
+  <img src="assets/sdd-pipeline.svg" alt="Alur 5 tahap dhurva-sdd dari Ground sampai Release dengan 3 gerbang persetujuan" width="100%" />
+</p>
+
+| Tahap | Pekerjaan Agen | Artefak & Gerbang |
+| --- | --- | --- |
+| **0 · Ground** *(existing)* | Baca instruksi lokal, periksa working tree, telusuri entry point hingga konsumen, dan rekam baseline tes sebelum mengedit. | `docs/vault/CODEBASE.md` — acuan mengikat agar perubahan selaras dengan repo nyata. |
+| **1 · Intent** *(Idea)* | Pastikan aktor, masalah, ruang lingkup, non-goal, kendala, dan kriteria penerimaan (`AC-XX`) lewat pertanyaan terfokus. | **Gate 1** — persetujuan eksplisit atas `docs/vault/INTENT.md` sebelum perencanaan. |
+| **2 · Units & Design** *(Plan)* | Pecah fitur menjadi **Unit** & **Bolt** terurut, rancang sistem/layar UI atau kontrak evaluasi ML, lalu kunci aturan proyek. | **Gate 2** — persetujuan atas `UNITS.md`, `AGENTS.md`, serta `DESIGN.md` / `MODEL_SPEC.md`. |
+| **3 · Bolts** *(Build → Verify → Review)* | Implementasi 1:1 seminimal mungkin (`ponytail`), verifikasi dengan tes/browser/eval nyata, jalankan `code-review` 2 sumbu (*Standards + Spec*), lalu cek `--close`. | Bukti aktual `PASS:` ditautkan ke AC di `UNITS.md` sebelum lanjut ke Bolt berikutnya. |
+| **4 · Release** *(Ship)* | Lengkapi audit keamanan, paritas env/secrets, migrasi + rollback, observabilitas, lalu jalankan smoke test pascarilis. | **Gate 3** — konfirmasi eksplisit sebelum deploy produksi, tag rilis, atau submit store; hasil masuk `RELEASE.md`. |
+
+> [!TIP]
+> **Unit** adalah potongan fitur dengan kontrak yang jelas. **Bolt** adalah satu langkah implementasi terverifikasi di dalam Unit. **AC** (*Acceptance Criterion*) adalah hasil nyata yang bisa diamati. Saat muncul ambiguitas, agen mengajukan 1–3 pertanyaan pilihan ganda dengan opsi **`(Recommended)`** di urutan pertama. Lihat aturan lengkap di [rules/GLOBAL_SDD.md](rules/GLOBAL_SDD.md).
+
+---
+
+## Mulai Cepat
+
+### 1. Ambil toolkit
 
 ```sh
 git clone https://github.com/alviennn/dhurva-sdd.git
 cd dhurva-sdd
 ```
 
-Contoh permintaan pertama untuk proyek baru:
+### 2. Pasang ke agen coding pilihan Anda
 
-> Gunakan sdd-lifecycle. Saya ingin pelanggan bisa memilih slot dan mendapat konfirmasi booking. Susun Intent untuk alur pertama, termasuk kondisi saat slot sudah diambil.
+```powershell
+# PowerShell (Windows) — ganti codex dengan antigravity, claude, atau all
+.\scripts\install.ps1 -Target antigravity
+```
 
-Untuk proyek existing:
+```bash
+# Bash (macOS / Linux)
+bash scripts/install.sh --target codex
+```
 
-> Gunakan sdd-lifecycle untuk menambah filter pada ekspor CSV. Telusuri eksportir dan pemanggilnya, rekam hasil ekspor tanpa filter, lalu susun rencana perubahan.
+### 3. Buka folder aplikasi Anda dan mulai dengan bahasa biasa
 
-## Instalasi dan pembaruan
+> **Proyek baru (Greenfield):**
+> *"Saya ingin pelanggan bisa memilih slot jadwal dan mendapat konfirmasi booking, termasuk penanganan saat slot sudah diambil. Mulai dari Intent."*
 
-### Pilih lingkup pemasangan
+> **Proyek existing (Brownfield):**
+> *"Tambahkan filter periode pada ekspor CSV. Telusuri eksportir dan pemanggilnya dulu, rekam hasil baseline tanpa filter, lalu susun rencana perubahan."*
 
-| Tujuan | PowerShell dari folder toolkit | Bash dari folder toolkit |
+> **Perbaikan kecil (Escape Hatch):**
+> *"Langsung perbaiki bug validasi kosong di form ini dan jalankan tesnya."*
+
+---
+
+## Instalasi & Pembaruan
+
+### Pilihan lingkup pemasangan
+
+| Tujuan | PowerShell (dari folder toolkit) | Bash (dari folder toolkit) |
 | --- | --- | --- |
-| Pasang aturan dan skill untuk Codex | `.\scripts\install.ps1 -Target codex` | `bash scripts/install.sh --target codex` |
-| Pasang untuk Claude Code | `.\scripts\install.ps1 -Target claude` | `bash scripts/install.sh --target claude` |
-| Pasang untuk Antigravity / Gemini | `.\scripts\install.ps1 -Target antigravity` | `bash scripts/install.sh --target antigravity` |
-| Pasang untuk ketiga target global | `.\scripts\install.ps1 -Target all` | `bash scripts/install.sh --target all` |
-| Hanya siapkan repo proyek | `.\scripts\install.ps1 -Target none -Project "D:\Project\aplikasi"` | `bash scripts/install.sh --target none --project "/path/to/aplikasi"` |
-| Pasang global dan siapkan proyek sekaligus | `.\scripts\install.ps1 -Target codex -Project "D:\Project\aplikasi"` | `bash scripts/install.sh --target codex --project "/path/to/aplikasi"` |
+| Pasang untuk **Antigravity / Gemini** | `.\scripts\install.ps1 -Target antigravity` | `bash scripts/install.sh --target antigravity` |
+| Pasang untuk **Codex CLI** | `.\scripts\install.ps1 -Target codex` | `bash scripts/install.sh --target codex` |
+| Pasang untuk **Claude Code** | `.\scripts\install.ps1 -Target claude` | `bash scripts/install.sh --target claude` |
+| Pasang untuk **ketiga target global** | `.\scripts\install.ps1 -Target all` | `bash scripts/install.sh --target all` |
+| Hanya bootstrap repo proyek | `.\scripts\install.ps1 -Target none -Project "D:\Project\aplikasi"` | `bash scripts/install.sh --target none --project "/path/to/aplikasi"` |
+| Pasang global + bootstrap proyek sekaligus | `.\scripts\install.ps1 -Target codex -Project "D:\Project\aplikasi"` | `bash scripts/install.sh --target codex --project "/path/to/aplikasi"` |
 
-Target bawaan adalah `antigravity`, termasuk ketika hanya memberikan argumen `-Project` atau `--project`. Gunakan `none` secara eksplisit untuk bootstrap lokal saja. Ganti path contoh dengan direktori proyek yang dimaksud. Skrip bisa membuat direktori baru jika path tersebut belum ada.
+> [!NOTE]
+> Target bawaan adalah `antigravity`, termasuk saat hanya memberi `-Project` / `--project`. Gunakan `none` secara eksplisit untuk bootstrap lokal saja. Installer **tidak pernah menimpa** file aturan yang sudah ada — pesan `[KEEP]` menunjukkan file berbeda yang perlu dibandingkan secara manual. Rincian lengkap ada di [scripts/install.ps1](scripts/install.ps1) dan [scripts/install.sh](scripts/install.sh).
 
-### File yang ditulis
+### File yang ditulis installer
 
-| Target global | Aturan yang disalin | Folder skill beserta referensinya |
+| Target Global | Aturan Global | Folder Skill Terkelola |
 | --- | --- | --- |
-| Antigravity / Gemini | `~/.gemini/config/GEMINI.md` | `~/.gemini/config/skills/sdd-lifecycle/` |
-| Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills/sdd-lifecycle/` |
-| Codex CLI | `~/.codex/AGENTS.md` | `~/.codex/skills/sdd-lifecycle/` |
+| Antigravity / Gemini | `~/.gemini/config/GEMINI.md` | `~/.gemini/config/skills/{sdd-lifecycle,sdd-teach,ponytail,playwright-cli}/` |
+| Codex CLI | `~/.codex/AGENTS.md` | `~/.codex/skills/{sdd-lifecycle,sdd-teach,ponytail,playwright-cli}/` |
+| Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills/{sdd-lifecycle,sdd-teach,ponytail,playwright-cli}/` |
 
-| Tujuan di repo proyek | Perilaku bootstrap |
+| Bootstrap di Repo Proyek | Perilaku |
 | --- | --- |
-| `AGENTS.md` | Disalin hanya jika file belum ada. Jika sudah ada, gabungkan bagian SDD yang relevan dari template secara manual. |
-| `CLAUDE.md`, `.cursor/rules/sdd.mdc`, `.github/copilot-instructions.md` | File baru disalin jika belum ada. File berbeda dipertahankan dan dilaporkan dengan `[KEEP]`. |
-| `docs/vault/` | Direktori dibuat. Dokumen spesifikasi diisi bersama agen saat mencapai tahap yang relevan. |
+| `AGENTS.md` | Disalin jika belum ada; file lama dipertahankan (`[KEEP]`). |
+| `CLAUDE.md`, `.cursor/rules/sdd.mdc`, `.github/copilot-instructions.md` | Adapter tipis menunjuk ke `AGENTS.md` dan `docs/vault/` tanpa duplikasi aturan. |
+| `.sdd/validate-vault.py` & `docs/vault/` | Validator portabel untuk root proyek konsumen + folder vault siap pakai. |
 
-Aturan global juga dipertahankan. Saat memperbarui toolkit, jalankan installer kembali dan tinjau perbedaan yang dilaporkan. Folder skill `sdd-lifecycle` adalah salinan terkelola; simpan modifikasi lokal pada skill sebelum memperbaruinya. Rincian operasi dapat diperiksa langsung di [installer PowerShell](scripts/install.ps1) dan [installer Bash](scripts/install.sh).
+<details>
+<summary><strong>Cara memeriksa hasil pemasangan</strong></summary>
 
-### Periksa hasil pemasangan
-
-Contoh untuk target Codex, dari folder mana pun:
+Contoh pemeriksaan untuk target Codex dari folder mana pun (sesuaikan path untuk Gemini/Claude berdasarkan tabel di atas):
 
 ```powershell
 Test-Path "$HOME/.codex/AGENTS.md"
 Test-Path "$HOME/.codex/skills/sdd-lifecycle/SKILL.md"
-Test-Path "$HOME/.codex/skills/sdd-lifecycle/references/ui-screens.md"
+Test-Path "$HOME/.codex/skills/sdd-lifecycle/scripts/validate-vault.py"
+Test-Path "$HOME/.codex/skills/sdd-teach/SKILL.md"
 ```
 
 ```bash
 ls -l ~/.codex/AGENTS.md ~/.codex/skills/sdd-lifecycle/SKILL.md
-ls -l ~/.codex/skills/sdd-lifecycle/references/ui-screens.md
+ls -l ~/.codex/skills/sdd-lifecycle/scripts/validate-vault.py ~/.codex/skills/sdd-teach/SKILL.md
 ```
 
-Sesuaikan path untuk Claude atau Gemini menggunakan tabel target. Pemeriksaan file memastikan hasil penyalinan. Untuk memeriksa pemakaian di agen, buka proyek dan minta agen menyebut tahap awal, skill yang tersedia, serta aturan proyek yang dibacanya. Cursor dan Copilot mendapat adapter tingkat proyek melalui bootstrap. Untuk agen lain seperti Windsurf, arahkan instruksi workspace ke `AGENTS.md` dan vault sesuai mekanisme agen tersebut.
+Untuk memeriksa aktivasi di agen, buka proyek Anda dan minta agen menyebut tahap awal, skill yang tersedia, serta aturan proyek yang dibacanya.
 
-## Memilih jalur proyek
+</details>
 
-| Kondisi nyata | Mulai dari | Yang diperiksa |
+---
+
+## Arsitektur Living Vault & Multi-Agen
+
+<p align="center">
+  <img src="assets/living-vault.svg" alt="Arsitektur Living Vault portabel lintas agen pada dhurva-sdd" width="100%" />
+</p>
+
+Seluruh keputusan, spesifikasi, dan bukti verifikasi disimpan sebagai Markdown ringkas di repo aplikasi Anda — sehingga Anda bisa merencanakan di **Antigravity**, mengerjakan Bolt di **Codex** atau **Claude Code**, dan meninjau di **Cursor** atau **Copilot** tanpa kehilangan konteks.
+
+| File di Proyek Pengguna | Kapan Dibuat / Diperbarui | Isi Utama |
 | --- | --- | --- |
-| Folder kosong, brief, atau hanya file bootstrap | Intent | Pengguna pertama, masalah, satu hasil terukur, batas rilis pertama |
-| Aplikasi existing, fork, starter yang sudah berjalan | Ground | Perilaku nyata, instruksi lokal, perubahan pengguna, kontrak, tes awal |
-| Package baru di monorepo | Ground untuk workspace, lalu Intent untuk package | Konfigurasi bersama, dependensi, pemilik kontrak, konsumen |
-| Aplikasi baru memakai API atau data lama | Intent untuk aplikasi, Ground untuk integrasi | Versi API, contoh respons, batas kompatibilitas, penanganan kegagalan |
-| Migrasi atau penggantian sistem | Ground | Data lama, perilaku yang harus bertahan, urutan transisi, pemulihan |
-| Pertanyaan, typo, atau perbaikan kecil terisolasi | Jalur cepat | Jawab langsung atau lakukan perubahan terfokus dan periksa hasilnya |
+| `AGENTS.md` | Bootstrap, Gate 2, atau saat aturan baru muncul | Perintah build/test/lint terverifikasi, konvensi, batas layanan pihak ketiga, keputusan tim |
+| `docs/vault/CODEBASE.md` | Stage 0 (sistem existing) | Revisi, peta area terdampak, kontrak, baseline tes, kendala |
+| `docs/vault/INTENT.md` | Stage 1 (Intent) | Tujuan, pengguna, ruang lingkup, non-goal, fakta domain, daftar `AC-XX` |
+| `docs/vault/UNITS.md` | Stage 2 & setiap Bolt | Unit, Bolt, pemetaan AC, status, bukti aktual `PASS:`, hambatan, titik lanjut |
+| `DESIGN.md` | Saat ada antarmuka UI | Token warna/tipografi/spasi, kontrak komponen, screen ID, alur & recovery state |
+| `docs/vault/MODEL_SPEC.md` | Saat ada ML / AI | Kontrak data, baseline, golden set, metrik, batas latensi/biaya, fallback |
+| `docs/vault/RELEASE.md` | Stage 4 (Release) | Checklist prarilis, sinyal sehat, pemicu rollback, hasil smoke test pascarilis |
 
-Perintah seperti *“skip spec”* atau *“langsung coding”* mengaktifkan jalur cepat. Pemeriksaan fakta, bukti hasil, dan persetujuan untuk tindakan destruktif tetap berlaku. Untuk repo lama, kegagalan tes yang sudah ada dicatat sebelum mengedit agar bisa dibandingkan dengan kondisi sesudahnya. [Panduan pengerjaan proyek](skills/sdd-lifecycle/references/project-workflows.md)
+> Catat bukti dengan format ringkas: `PASS: <perintah atau artefak> → <hasil aktual>` beserta revisi dan cakupan yang belum terverifikasi. Jangan simpan kredensial atau data pengguna di dalam vault. Lihat [Template Living Vault](skills/sdd-lifecycle/references/vault-templates.md) dan [Panduan Multi-Agen & Handoff](skills/sdd-lifecycle/references/multi-agent.md).
 
-## Lima tahap dan persetujuannya
+---
 
-| Tahap | Pekerjaan agen | Hasil yang ditinjau |
-| --- | --- | --- |
-| **0 · Ground** | Baca instruksi repo, periksa working tree, telusuri entry point sampai konsumen, lalu jalankan pemeriksaan awal pada area terdampak. | `CODEBASE.md` menjadi acuan perencanaan. Penyimpangan dari konvensi yang sudah dipastikan memerlukan keputusan eksplisit. |
-| **1 · Intent** | Pastikan aktor, masalah, ruang lingkup, non-goal, kendala, dan kriteria penerimaan. | **Gate 1** — pengguna menyetujui `INTENT.md` sebelum penyusunan Units. |
-| **2 · Units & Design** | Pecah pekerjaan, identifikasi kontrak dan risiko, rancang UI atau evaluasi model sesuai domain, lalu urutkan langkah implementasi. | **Gate 2** — pengguna menyetujui `UNITS.md`, aturan proyek, dan spesifikasi domain yang berlaku sebelum coding. |
-| **3 · Bolts** | Kerjakan satu langkah yang bisa diuji. Verifikasi perilaku baru dan lama, catat hasil, lalu perbarui status dan keputusan. | Bukti dikaitkan ke kriteria penerimaan. Masalah yang masih terbuka memiliki langkah pemeriksaan berikutnya. |
-| **4 · Release** | Siapkan pemeriksaan lingkungan, migrasi, observabilitas, rollback, serta smoke test. | **Gate 3** — persetujuan eksplisit sebelum deploy produksi, push tag rilis, atau submit build ke store. Hasil pascarilis masuk `RELEASE.md`. |
+## Skill Bundel & Ekosistem Pendamping
 
-**Unit** adalah bagian fitur dengan lingkup dan kontrak yang jelas. **Bolt** adalah satu langkah implementasi dalam Unit yang bisa diverifikasi. **AC** (*acceptance criterion*) menyatakan hasil yang bisa diamati. Misalnya, satu Unit ekspor laporan dapat memiliki Bolt untuk filter, Bolt untuk kompatibilitas ekspor lama, dan AC yang menyebut hasil masing-masing.
+**4 skill dibundel langsung oleh installer** ke folder terpisah di direktori skill agen:
 
-Saat muncul pilihan yang memengaruhi perilaku, agen mengajukan 1–3 pertanyaan terfokus. Untuk pilihan ganda, opsi `(Recommended)` berada di urutan pertama dengan alasan singkat. Keputusan yang sudah dikonfirmasi disimpan di vault atau `AGENTS.md` agar dapat dipakai pada sesi berikutnya. [Aturan global](rules/GLOBAL_SDD.md)
-
-## Pemanggilan skill
-
-**Panggil `sdd-lifecycle` saat memulai pekerjaan SDD.** Gunakan `sdd-teach` di semua tahap dan tugas jalur cepat agar pengguna memahami perubahan, alasan keputusan penting, dan bukti hasilnya. Pada awal setiap tahap, agen memanggil skill pendamping terpasang yang sesuai sebelum mengerjakan artefaknya. Referensi Markdown menyediakan prosedur, checklist, dan template untuk pekerjaan tersebut.
-
-| Tahap | Skill yang dirujuk oleh aturan |
+| Skill Bundel | Peran di Pipeline |
 | --- | --- |
-| Ground | `sdd-lifecycle`, serta `caveman-explore`, `research`, atau `investigate-first` untuk penelusuran luas/diagnosis (+ `product-marketing` bila ada lingkup marketing/GTM) |
-| Intent | `sdd-lifecycle`, `brainstorming`, `grilling` (+ `prototype` bila butuh pembuktian cepat; + `customer-research`, `pricing` untuk lingkup produk/GTM) |
-| Units & Design | `sdd-lifecycle`, `writing-plans`, `codebase-design`, `domain-modeling`, `writing-for-agents` (+ `migration`, `supabase-postgres-best-practices` untuk DB/Postgres). Untuk UI/React, pilih `design-taste-frontend`, `frontend-design`, `vercel-composition-patterns`, `antislop*`, dan `figma-*`. Untuk halaman/konversi marketing, gunakan `site-architecture`, `copywriting`, `cro`, `onboarding`. |
-| Bolts | `playwright-cli` untuk pengujian UI web, `ponytail`, `executing-plans`, `lean-build`, `tdd` atau `test-driven-development`, `antislop`, `code-review`, `security-audit`, `verification-before-completion`, `finishing-a-development-branch`, `pr` (+ `vercel-react-best-practices`, `web-design-guidelines`, `supabase-postgres-best-practices` untuk Web/React/Postgres; + `diagnosing-bugs`/`surgical-patch`/`safe-refactor` bila relevan; + `seo-audit`, `schema`, `ai-seo`, `analytics`, `conversion-tracking` untuk web/SEO/tracking) |
-| Release | `sdd-lifecycle` bersama referensi produksi, `security-audit`, `verification-before-completion`, `pr`, `wizard` (+ `launch`, `directory-submissions`, `marketing-loops` untuk rilis GTM) |
+| **`sdd-lifecycle`** | Titik masuk utama 5 tahap SDD dan pemilih referensi track ([SKILL.md](skills/sdd-lifecycle/SKILL.md)). |
+| **`sdd-teach`** | Menjelaskan keputusan, trade-off, dan bukti verifikasi secara jelas dalam bahasa pengguna di tiap tahap & jalur cepat ([SKILL.md](skills/sdd-teach/SKILL.md)). |
+| **`ponytail`** | Memprioritaskan perubahan terkecil yang memanfaatkan ulang kode dan dependensi yang sudah ada saat Stage 3 Bolts ([Sumber MIT](https://github.com/DietrichGebert/ponytail/tree/025dd5eee267e68e46ea0ef5cfdfe55b8f8c2f60/skills/ponytail)). |
+| **`playwright-cli`** | Pengujian browser UI nyata, viewport responsif, dan pemulihan state pada Stage 3 ([Sumber Microsoft](https://github.com/microsoft/playwright-cli/tree/783ef86e2b59985e5af2d0056c64801266c8e0a9/skills/playwright-cli)). |
 
-Skill yang dibundel installer adalah **`sdd-lifecycle`**, **`ponytail`**, **`playwright-cli`**, dan **`sdd-teach`**, masing-masing dalam folder tersendiri di direktori skills agen. Saat Bolt implementasi, Ponytail memprioritaskan penggunaan ulang kode dan dependensi yang tersedia sesuai spesifikasi yang disetujui. [Sumber Ponytail (MIT)](https://github.com/DietrichGebert/ponytail/tree/025dd5eee267e68e46ea0ef5cfdfe55b8f8c2f60/skills/ponytail). Ketersediaan skill pendamping (termasuk skill resmi dari [anthropics/skills](https://github.com/anthropics/skills), [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), [supabase/agent-skills](https://github.com/supabase/agent-skills), pack engineering Matt Pocock, Superpowers, AntiSlop, Caveman, serta [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills)) bergantung pada katalog agen. Pemetaan lengkap seluruh skill pendamping per tahap dan mode pemanggilannya tersedia di [Katalog skill pendamping](skills/sdd-lifecycle/references/skills-catalog.md). Pola seperti `figma-*` merujuk ke skill konkret yang cocok dengan tugas. Jika suatu skill atau alat tidak tersedia, catat keterbatasan yang memengaruhi hasil dan jalankan pemeriksaan yang dapat dilakukan. Muat hanya referensi yang relevan dengan Unit aktif. [Panduan skill](skills/sdd-lifecycle/SKILL.md)
+### Pemetaan Skill Pendamping per Tahap
 
-Untuk menguji alur web, gunakan CLI dari instalasi Playwright proyek jika tersedia. Untuk memasang perintah mandiri, jalankan `npm install -g @playwright/cli`. Siapkan browser yang akan diuji. Catat hasil interaksi dan tautkan bukti ke kriteria penerimaan Bolt. [Skill Playwright CLI dari Microsoft](https://github.com/microsoft/playwright-cli/tree/783ef86e2b59985e5af2d0056c64801266c8e0a9/skills/playwright-cli)
-
-## Isi Living Vault
-
-*Living Vault* adalah catatan keputusan, spesifikasi, dan hasil verifikasi di repo aplikasi. File di root membawa aturan dan desain lintas agen. Detail perilaku dan kemajuan disimpan di `docs/vault/`.
-
-| File di proyek pengguna | Kapan dibuat atau diperbarui | Isi |
-| --- | --- | --- |
-| `AGENTS.md` | Bootstrap, perencanaan, atau saat keputusan berubah | Perintah build/test/lint yang sudah dicek, konvensi, batas pihak ketiga, keputusan tim |
-| `docs/vault/CODEBASE.md` | Ground untuk sistem existing | Revisi, peta area terdampak, kontrak, baseline, kendala |
-| `docs/vault/INTENT.md` | Intent | Tujuan, pengguna, lingkup, non-goal, fakta domain, AC |
-| `docs/vault/UNITS.md` | Perencanaan dan setiap Bolt | Unit, Bolt, AC, status, bukti aktual, hambatan, titik lanjut |
-| `DESIGN.md` | Saat ada UI | Token, komponen, alur, layar, state, perilaku input, referensi implementasi |
-| `docs/vault/MODEL_SPEC.md` | Saat ada ML/AI | Kontrak data, baseline, golden set, metrik, batas biaya/latensi, fallback |
-| `docs/vault/RELEASE.md` | Persiapan dan pelaksanaan rilis | Pemeriksaan, sinyal sehat, pemicu rollback, smoke test, tindak lanjut |
-
-Untuk merekam bukti, sertakan revisi, direktori kerja, perintah atau observasi, hasil aktual, serta hal yang masih belum terverifikasi. Tautkan ke artefak CI, screenshot, atau evaluasi bila ada. Hindari memasukkan kredensial dan data pengguna ke dalam bukti. [Template Living Vault](skills/sdd-lifecycle/references/vault-templates.md)
-
-## Desain UI dari sistem sampai layar
-
-1. **Brief dan inventaris.** Tentukan pekerjaan pengguna, perangkat, metode input, bahasa, dan konteks penggunaan. Untuk produk existing, cari sumber token, komponen bersama, override lokal, dan layar pemakainya. Bandingkan desain dengan produk yang berjalan.
-2. **Fondasi visual.** Definisikan peran warna per tema, tipografi dan fallback font, line height, spacing, grid, lebar konten, radius, elevation, ikon, motion, dan visualisasi data bila relevan. Hubungkan token semantik ke implementasi. Misalnya, peran `focus.ring` menentukan indikator fokus pada beberapa jenis kontrol.
-3. **Kontrak komponen.** Catat anatomi, variant, nilai awal, event, perilaku keyboard/touch, nama aksesibel, serta state yang berlaku. Tentukan perilaku kombinasi state, misalnya field invalid ketika form sedang mengirim data.
-4. **Alur dan spesifikasi layar.** Beri ID layar dan kaitkan ke AC. Tentukan aktor, entry point, urutan baca, aksi utama, data, dan tujuan setelah berhasil atau batal. Rancang kondisi kosong, loading, gagal, akses ditolak, data kedaluwarsa, dan pemulihan sesuai kebutuhan.
-5. **Wireframe, desain detail, prototipe.** Gunakan konten representatif termasuk nama panjang, data hilang, dan terjemahan. Uji layout sempit dan lebar, perilaku scroll, dan fokus setelah dialog ditutup. Jika memakai Figma, hubungkan frame, variables, styles, dan instance ke kontrak kode. Preview aplikasi dapat digunakan dalam alur code-first.
-6. **Review dan QA.** Minta reviewer menyelesaikan satu tugas utama dan satu alur pemulihan. Bandingkan implementasi dengan desain pada viewport, tema, state, dan fixture yang sama. Verifikasi navigasi keyboard, keterbacaan, input sentuh, dan pengumuman status melalui interaksi nyata.
-
-Contoh pada layar konfirmasi booking: setelah slot diambil pengguna lain, tampilkan pesan konflik, kembalikan fokus ke pemilihan slot, dan pertahankan data kontak. Screenshot membuktikan tampilan pesan. Tes interaksi membuktikan fokus serta data yang dipertahankan. [Panduan design system](skills/sdd-lifecycle/references/ui-design-system.md) · [Spesifikasi dan contoh layar](skills/sdd-lifecycle/references/ui-screens.md)
-
-## Track pengembangan
-
-Saat Gate 2, pilih kriteria dari standar yang berlaku dan catat versi, skenario uji, ambang yang disepakati, serta bukti yang akan direkam. [Peta standar dan contoh bukti](skills/sdd-lifecycle/references/standards.md) menghubungkan WCAG, OpenAPI, ASVS, MASVS, panduan platform, NIST SSDF, NIST AI RMF, dan praktik rekayasa ML dengan pemeriksaan proyek.
-
-| Track | Fokus spesifikasi | Contoh verifikasi |
-| --- | --- | --- |
-| [Web dan API](skills/sdd-lifecycle/references/web.md) | Routing, rendering, kontrak API, cache, otorisasi, browser dan layout | Tes endpoint dan konsumen, build, alur browser, screenshot responsif, keyboard. Untuk API-only fokus pada kontrak. |
-| [Mobile](skills/sdd-lifecycle/references/mobile.md) | Navigasi, deep link, offline, izin, keyboard, safe area, penyimpanan lokal | Uji device/emulator, restart, penolakan izin, pemulihan offline, ukuran teks, dan alur store bila merilis. |
-| [ML dan AI](skills/sdd-lifecycle/references/ml-ai.md) | Input/output, pembagian data, baseline, golden set, anggaran biaya dan latensi, versi prompt/model | Bandingkan metrik pada dataset berversi, periksa kasus gagal, fallback, latensi, dan biaya. |
-| [Produksi](skills/sdd-lifecycle/references/production.md) | Paritas konfigurasi, migrasi, rollout bertahap, observabilitas dan pemulihan | Uji migrasi di lingkungan terisolasi, periksa sinyal kesehatan, rekam smoke test sesudah deploy disetujui. |
-
-Untuk produk gabungan, misalnya aplikasi mobile dengan API dan model rekomendasi, buka track sesuai batas yang disentuh Bolt. Kontrak lintas komponen perlu diuji dari sisi pemanggil maupun penyedia.
-
-## Contoh satu fitur sampai rilis
-
-**Permintaan:** *“Tambahkan filter periode pada ekspor CSV. Ekspor terjadwal yang ada harus tetap berjalan.”* Berikut contoh isi artefak untuk repo existing. Nama kriteria dan Bolt bersifat ilustratif.
-
-| Langkah | Contoh catatan |
+| Tahap | Skill yang Dirujuk (dimuat maksimal 1–3 yang paling relevan) |
 | --- | --- |
-| Ground | Temukan route ekspor, fungsi pembentuk CSV, job terjadwal, dan tesnya. Simpan fixture tersanitasi serta urutan kolom dan baris keluaran lama. |
-| Intent | AC-01: ekspor tanpa filter menghasilkan keluaran setara baseline. AC-02: filter memakai zona waktu yang disepakati. AC-03: periode tanpa hasil tetap menghasilkan header yang benar. |
-| Units & Design | Tetapkan kontrak input tanggal dan batas inklusif/eksklusif. Bila filter tersedia di UI, definisikan layar, validasi rentang terbalik, label zona waktu, serta pesan hasil kosong. |
-| Bolt pertama | Implementasikan filter pada pemilik logika ekspor. Jalankan fixture untuk batas awal/akhir dan hasil kosong. Hubungkan hasil aktual ke AC-02 dan AC-03. |
-| Bolt berikutnya | Jalankan ekspor biasa dan job terjadwal tanpa parameter baru. Bandingkan dengan baseline dan catat hasil untuk AC-01. Verifikasi interaksi UI jika ada. |
-| Release | Periksa satu ekspor lama dan satu ekspor terfilter. Catat pemicu rollback, pihak yang bertindak, dan hasil smoke test sesudah rilis. |
+| **Ground** | `sdd-lifecycle`, `sdd-teach`, `caveman-explore`, `research`, `investigate-first` *(+ `product-marketing` untuk lingkup GTM)* |
+| **Intent** | `sdd-lifecycle`, `brainstorming`, `grilling`, `prototype` *(+ `customer-research`, `pricing` untuk produk/GTM)* |
+| **Units & Design** | `writing-plans`, `codebase-design`, `domain-modeling`, `writing-for-agents`, `migration`, `supabase-postgres-best-practices` · UI/React: `design-taste-frontend`, `frontend-design`, `vercel-composition-patterns`, `antislop*`, `figma-*` · Marketing: `site-architecture`, `copywriting`, `cro`, `onboarding` |
+| **Bolts** | `ponytail`, `playwright-cli`, `executing-plans`, `lean-build`, `tdd` / `test-driven-development`, `antislop`, `code-review`, `security-audit`, `verification-before-completion`, `finishing-a-development-branch`, `pr` *(+ `vercel-react-best-practices`, `web-design-guidelines`, `supabase-postgres-best-practices`, `diagnosing-bugs` / `surgical-patch` / `safe-refactor`, serta SEO/analytics bila relevan)* |
+| **Release** | `sdd-lifecycle` (`production.md`), `security-audit`, `verification-before-completion`, `pr`, `wizard` *(+ `launch`, `directory-submissions`, `marketing-loops`, `/retro`)* |
 
-Jika tes baseline sudah gagal, rekam kegagalannya sebelum mengubah kode. Bila kredensial layanan tidak tersedia, uji logika lokal dengan fixture, lalu catat perintah integrasi dan prasyarat yang masih diperlukan. Status hasil harus mencerminkan pemeriksaan yang benar-benar dijalankan.
+Ketersediaan skill pendamping (termasuk skill resmi dari [anthropics/skills](https://github.com/anthropics/skills), [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), [supabase/agent-skills](https://github.com/supabase/agent-skills), pack engineering Matt Pocock, Superpowers, AntiSlop, Caveman, serta [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills)) bergantung pada katalog agen. Pemetaan lengkap beserta mode pemanggilan tersedia di [Katalog Skill Pendamping](skills/sdd-lifecycle/references/skills-catalog.md). Jika skill tertentu tidak tersedia, agen menggunakan alat bawaan proyek dan mencatat keterbatasannya.
 
-### Memeriksa vault dan perubahan spesifikasi
+> Untuk menguji alur web dengan Playwright CLI, gunakan instalasi Playwright proyek atau pasang secara global lewat `npm install -g @playwright/cli`, siapkan browser uji, lalu tautkan hasil interaksi ke AC Bolt.
 
-Dari proyek yang disiapkan dengan installer, jalankan `python .sdd/validate-vault.py .` untuk memeriksa struktur rencana. Tambahkan `--close --unit 1` untuk menutup Unit 1 atau `--close` untuk seluruh proyek. Pada instalasi global tanpa bootstrap proyek, gunakan `scripts/validate-vault.py` di folder skill `sdd-lifecycle` terpasang dengan argumen yang sama. Saat menutup pekerjaan, jalankan tes lalu catat `PASS: <perintah atau artefak dan hasil aktual>` pada setiap Bolt yang selesai. Validator memeriksa catatan tersebut. Pembuktian perilaku berasal dari tes atau observasi yang dirujuk.
+---
 
-Dari checkout toolkit, jalankan `python scripts/validate-vault.py <folder-proyek>` dengan Python 3. Pemeriksaan membaca daftar AC di INTENT dan tabel Bolt di UNITS sesuai template. Exit code 1 menandakan referensi, status, atau bukti bermasalah. Pemeriksaan struktur ini melengkapi pengujian fitur. Jika AC yang sudah disetujui berubah, catat perilaku lama dan baru, persetujuan serta revisinya, buka kembali Bolt terkait, dan jalankan ulang pemeriksaannya. Contoh yang bisa dijalankan: [Ekspor CSV](examples/csv-export/README.md) · [Web UI Pratinjau Judul](examples/web-form/README.md) · [Evaluasi ML Offline](examples/ml-classifier/README.md).
+## Track Pengembangan
 
-## Handoff dan penggunaan harian
+<p align="center">
+  <img src="assets/sdd-blueprint-illustration.jpg" alt="Ilustrasi arsitektur lima tahap dhurva-sdd dari grounding sampai rilis produksi" width="100%" />
+  <br />
+  <sub><em>Dari kiri ke kanan: Grounding sistem → Framing Intent → Desain Unit &amp; Kontrak → Verifikasi Bolt → Rilis Produksi.</em></sub>
+</p>
 
-**Mulai Bolt setelah persetujuan**
+Saat Gate 2, pilih kriteria dari standar yang berlaku dan catat versi sumber, skenario uji, serta ambang kelulusannya ([Peta Standar & Bukti](skills/sdd-lifecycle/references/standards.md)):
 
-> Baca keputusan terakhir di AGENTS.md dan UNITS.md. Kerjakan Bolt pertama yang siap, jalankan pemeriksaan terkait AC, lalu catat hasil dan revisinya.
+| Track | Fokus Spesifikasi | Contoh Verifikasi |
+| --- | --- | --- |
+| [**Web & API**](skills/sdd-lifecycle/references/web.md) | Routing, rendering, kontrak API, cache, otorisasi, responsivitas, aksesibilitas | Tes endpoint/konsumen, build, alur browser Playwright, screenshot `1440px`/`375px`, navigasi keyboard |
+| [**Mobile**](skills/sdd-lifecycle/references/mobile.md) | Navigasi, deep link, offline, izin, keyboard, safe area, penyimpanan lokal | Uji device/emulator, restart, penolakan izin, pemulihan offline, skala font, alur store |
+| [**ML & AI**](skills/sdd-lifecycle/references/ml-ai.md) | Kontrak data, split bebas leakage, baseline, golden set, anggaran biaya & latensi | Bandingkan metrik pada dataset berversi, kandidat lulus vs ditolak, kasus gagal, fallback |
+| [**Produksi**](skills/sdd-lifecycle/references/production.md) | Paritas env/secrets, migrasi + rollback, rollout bertahap, observabilitas | Uji migrasi terisolasi, audit keamanan, pemicu rollback, smoke test pascarilis |
 
-**Melanjutkan pekerjaan di agen lain**
+---
 
-> Baca AGENTS.md dan entri Bolt aktif di docs/vault/UNITS.md. Cocokkan revisi dan perubahan lokal dengan catatan handoff. Lanjutkan dari pemeriksaan terakhir dan laporkan jika asumsi sudah berubah.
+## Validasi Vault & Contoh yang Bisa Dijalankan
 
-**Meninjau UI sebelum coding**
+### Validasi rencana & gerbang penutupan (`--close`)
 
-> Tinjau DESIGN.md bersama alur di INTENT.md. Jalankan tugas utama dan alur pemulihan pada prototipe atau preview. Catat screen ID, masalah, serta keputusan yang perlu disepakati di Gate 2.
+```sh
+# Dari proyek konsumen yang sudah di-bootstrap:
+python .sdd/validate-vault.py .                 # cek struktur rencana (menerima todo)
+python .sdd/validate-vault.py . --close --unit 1 # tutup Unit 1 saat Unit lain masih berjalan
+python .sdd/validate-vault.py . --close         # tutup seluruh proyek (wajib done + PASS:)
 
-**Menyiapkan rilis**
+# Dari checkout toolkit ini:
+python scripts/validate-vault.py <folder-proyek> --close
+```
 
-> Cocokkan semua AC dengan bukti terbaru. Susun RELEASE.md berisi status migrasi, smoke test yang akan dijalankan, sinyal sehat, dan langkah pemulihan. Sajikan ringkasan untuk persetujuan rilis.
+Pada instalasi global tanpa bootstrap proyek, jalankan `scripts/validate-vault.py` langsung dari folder skill `sdd-lifecycle` terpasang dengan argumen yang sama. Validator memastikan setiap AC di `INTENT.md` tercakup di `UNITS.md` dan mode `--close` menolak status terbuka, gagal, atau bukti tanpa awalan `PASS:`.
 
-Sebelum berpindah sesi, simpan Bolt aktif, revisi, perubahan lokal, hasil terakhir, dan satu langkah lanjut yang dapat dijalankan. Untuk menghemat konteks, baca dokumen sesuai tahap. Sesi baru setelah Gate 2 atau antar-Unit dapat dimulai dari keputusan yang telah dicatat. Gunakan perintah pemadatan konteks bila tersedia di agen. [Panduan handoff dan adapter](skills/sdd-lifecycle/references/multi-agent.md)
+### Tiga contoh executable di repository ini
 
-## Pemecahan masalah
+| Contoh | Domain | Apa yang Dibuktikan | Panduan |
+| --- | --- | --- | --- |
+| **Ekspor CSV** | Backend / CLI (Brownfield) | Menambah filter periode sambil menjaga kompatibilitas byte-for-byte ekspor lama + `--close` lulus | [examples/csv-export/README.md](examples/csv-export/README.md) |
+| **Pratinjau Judul** | Web UI (Playwright Chromium) | Alur sukses, validasi spasi, fokus kembali, & pemulihan via Enter pada `1440×900` & `375×812` + tangkapan layar | [examples/web-form/README.md](examples/web-form/README.md) |
+| **Pemilah Tiket** | ML / AI Offline | Dataset berversi `tickets-v1.csv`, bebas data leakage, kandidat Naive Bayes lulus (`exit 0`) & baseline mayoritas ditolak (`exit 1`) | [examples/ml-classifier/README.md](examples/ml-classifier/README.md) |
 
-| Gejala | Pemeriksaan dan tindakan |
+---
+
+## Panduan Mendalam
+
+<details>
+<summary><strong>Memilih jalur proyek (Greenfield, Brownfield, Monorepo, Migrasi, Jalur Cepat)</strong></summary>
+
+| Kondisi Nyata | Mulai Dari | Yang Diperiksa |
+| --- | --- | --- |
+| Folder kosong, brief, atau hanya file bootstrap | **Intent** | Pengguna pertama, masalah, satu hasil terukur, batas rilis pertama |
+| Aplikasi existing, fork, starter yang sudah berjalan | **Ground** | Perilaku nyata, instruksi lokal, perubahan pengguna, kontrak, baseline tes |
+| Package baru di monorepo | **Ground** workspace → **Intent** package | Konfigurasi bersama, dependensi, pemilik kontrak, konsumen |
+| Aplikasi baru memakai API atau data lama | **Intent** aplikasi + **Ground** integrasi | Versi API, contoh respons, batas kompatibilitas, penanganan kegagalan |
+| Migrasi atau penggantian sistem | **Ground** | Data lama, perilaku yang harus bertahan, urutan transisi, pemulihan |
+| Pertanyaan, typo, atau perbaikan kecil terisolasi | **Jalur cepat** (*Escape Hatch*) | Jawab langsung atau lakukan perubahan terfokus dan verifikasi hasilnya |
+
+Perintah seperti *"skip spec"* atau *"langsung coding"* mengaktifkan jalur cepat sambil tetap mempertahankan verifikasi fakta, bukti hasil, dan konfirmasi tindakan destruktif. Baca selengkapnya di [Panduan Pengerjaan Proyek](skills/sdd-lifecycle/references/project-workflows.md).
+
+</details>
+
+<details>
+<summary><strong>Desain UI dari sistem sampai layar (<code>DESIGN.md</code>)</strong></summary>
+
+1. **Brief & inventaris:** Tentukan tugas pengguna, perangkat, metode input, bahasa, serta inventaris token/komponen yang sudah ada pada produk existing.
+2. **Fondasi visual:** Tetapkan peran warna per tema (kontras terukur), tipografi, line height, spacing, grid, radius, elevation, ikon, dan motion.
+3. **Kontrak komponen:** Catat anatomi, variant, event, navigasi keyboard/sentuh, nama aksesibel, dan kombinasi state (`default`, `hover`, `focus-visible`, `disabled`, `loading`, `empty`, `error`).
+4. **Alur & spesifikasi layar:** Beri ID layar terhubung ke AC, entry point, aksi utama, dan seluruh kondisi pemulihan (*empty*, *loading*, *error*, *unauthorized*, *stale*).
+5. **Prototipe & paritas Figma:** Uji konten panjang, data kosong, viewport sempit/lebar, serta kembalinya fokus setelah dialog/error.
+6. **Review & QA:** Verifikasi satu tugas utama dan satu alur pemulihan di browser nyata dengan viewport, tema, dan fixture yang sama.
+
+Referensi lengkap: [Panduan Design System](skills/sdd-lifecycle/references/ui-design-system.md) · [Spesifikasi & Contoh Layar](skills/sdd-lifecycle/references/ui-screens.md).
+
+</details>
+
+<details>
+<summary><strong>Contoh alur satu fitur sampai rilis (Filter Periode Ekspor CSV)</strong></summary>
+
+**Permintaan:** *"Tambahkan filter periode pada ekspor CSV. Ekspor terjadwal yang ada harus tetap berjalan."*
+
+| Langkah | Catatan Ringkas |
 | --- | --- |
-| Skill belum terdeteksi | Cocokkan target instalasi dan lokasi `SKILL.md` dengan tabel. Pastikan sesi memakai agen dan akun yang sama. Buka sesi proyek baru dan periksa katalog skill. |
-| Ada `docs/vault/` tetapi belum ada spesifikasi | Bootstrap hanya membuat folder dan instruksi proyek. Mulai Ground atau Intent untuk mengisi dokumen pertama. |
-| Instruksi proyek lama masih muncul | Periksa `AGENTS.md` di root dan instruksi lokal di package terkait. Installer mempertahankan `AGENTS.md` yang sudah ada. Gabungkan perubahan template yang diperlukan. |
-| Aturan kustom berubah setelah pemasangan | Bandingkan file tujuan dengan salinan sebelumnya atau riwayat Git. Gabungkan bagian SDD dan aturan lokal sebelum bootstrap berikutnya. |
-| Skill pendamping atau pemeriksa kontras belum tersedia | Periksa katalog dan alat proyek. Dokumentasikan alat yang benar-benar dipakai serta pemeriksaan yang masih tertunda. |
-| Pekerjaan kecil mendapat rencana terlalu panjang | Nyatakan lingkupnya dan gunakan jalur cepat, misalnya “perbaiki typo ini langsung”. |
-| Status Bolt selesai tetapi bukti kurang | Minta perintah, revisi, fixture, dan hasil aktual. Buka kembali kriteria yang belum bisa diverifikasi. |
-| Dua agen mengerjakan area yang sama | Sinkronkan revisi dan status Bolt. Bagi kepemilikan pekerjaan menurut file atau kontrak, lalu periksa kembali integrasi setelah perubahan digabung. |
+| **Ground** | Temukan route ekspor, pembentuk CSV, job terjadwal, dan tesnya. Rekam keluaran lama sebagai baseline. |
+| **Intent** | `AC-01` ekspor tanpa filter setara baseline; `AC-02` filter mengikuti zona waktu & batas inklusif/eksklusif; `AC-03` hasil kosong tetap mengeluarkan header benar. |
+| **Units & Design** | Kunci kontrak parameter tanggal; bila ada UI, tetapkan validasi rentang terbalik dan pesan hasil kosong. |
+| **Bolt 1** | Implementasi filter pada pemilik logika ekspor, jalankan fixture batas awal/akhir & kosong → bukti `AC-02`, `AC-03`. |
+| **Bolt 2** | Jalankan ekspor biasa & job terjadwal tanpa parameter baru, bandingkan byte-for-byte dengan baseline → bukti `AC-01`. |
+| **Release** | Validasi `--close`, uji ekspor lama & terfilter, catat pemicu rollback, penanggung jawab, dan hasil smoke test. |
 
-## Peta repository
+</details>
+
+<details>
+<summary><strong>Prompt harian & protokol handoff lintas sesi / agen</strong></summary>
+
+- **Mulai Bolt setelah Gate 2:**
+  > *"Baca keputusan terakhir di `AGENTS.md` dan `docs/vault/UNITS.md`. Kerjakan Bolt pertama yang siap, jalankan pemeriksaan terkait AC, review diff, lalu catat hasil dan revisinya."*
+- **Melanjutkan di agen lain (Antigravity ↔ Codex ↔ Claude Code):**
+  > *"Baca `AGENTS.md` dan entri Bolt aktif di `docs/vault/UNITS.md`. Cocokkan revisi dan perubahan lokal dengan catatan handoff, lalu lanjutkan dari pemeriksaan terakhir."*
+- **Meninjau UI sebelum coding:**
+  > *"Tinjau `DESIGN.md` bersama alur di `INTENT.md`. Jalankan tugas utama dan alur pemulihan pada preview, lalu catat masalah atau keputusan untuk Gate 2."*
+- **Menyiapkan rilis (Stage 4):**
+  > *"Cocokkan semua AC dengan bukti terbaru dan jalankan `--close`. Susun `docs/vault/RELEASE.md` berisi status migrasi, smoke test, sinyal sehat, dan langkah rollback untuk persetujuan Gate 3."*
+
+Untuk menghemat token, mulai sesi baru (atau `/compact`) tepat setelah **Gate 2** dan di antara **Unit besar**.
+
+</details>
+
+<details>
+<summary><strong>Pemecahan masalah umum</strong></summary>
+
+| Gejala | Pemeriksaan & Tindakan |
+| --- | --- |
+| Skill belum terdeteksi | Cocokkan target instalasi dan lokasi `SKILL.md` pada tabel instalasi, pastikan memakai akun/agen yang sama, lalu buka sesi baru. |
+| Ada `docs/vault/` tapi kosong | Bootstrap hanya menyiapkan folder dan instruksi proyek; mulai Stage 0 (Ground) atau Stage 1 (Intent) untuk mengisi dokumen pertama. |
+| Aturan lama masih muncul | Installer mempertahankan file lama (`[KEEP]`). Bandingkan `AGENTS.md` / aturan global lama dengan template terbaru dan gabungkan seperlunya. |
+| Skill pendamping belum terpasang | Gunakan alat bawaan proyek (linter, tes, checker kontras), lalu catat alat yang dipakai dan keterbatasan yang tersisa. |
+| Tugas kecil mendapat rencana terlalu panjang | Nyatakan lingkup kecilnya atau minta jalur cepat (*"perbaiki typo ini langsung"*). |
+| Bolt bertanda selesai tapi bukti kurang | Jalankan `validate-vault.py . --close`; buka kembali Bolt yang belum memiliki perintah, revisi, dan hasil aktual `PASS:`. |
+| Dua agen menyentuh area yang sama | Bagi kepemilikan menurut file/kontrak, sinkronkan status di `UNITS.md`, lalu uji ulang integrasi setelah penggabungan. |
+
+</details>
+
+---
+
+## Peta Repository
 
 | Lokasi | Isi |
 | --- | --- |
-| [rules/GLOBAL_SDD.md](rules/GLOBAL_SDD.md) | Aturan global, pemanggilan skill, tahapan, persetujuan, bukti, dan jalur cepat |
-| [skills/sdd-lifecycle/SKILL.md](skills/sdd-lifecycle/SKILL.md) | Titik masuk skill dan pemilihan referensi |
-| [skills/sdd-lifecycle/references/](skills/sdd-lifecycle/references/) | Alur proyek, web, mobile, ML/AI, produksi, design system, layar, vault, multi-agent, standar, dan katalog skill pendamping |
-| [templates/AGENTS.md](templates/AGENTS.md) | Aturan proyek yang dapat digunakan lintas agen |
-| [templates/CLAUDE.md](templates/CLAUDE.md), [Cursor](templates/cursor-sdd.mdc), [Copilot](templates/copilot-instructions.md) | Adapter proyek menuju instruksi bersama |
-| [scripts/](scripts/) | Installer PowerShell dan Bash |
+| [rules/GLOBAL_SDD.md](rules/GLOBAL_SDD.md) | Aturan global, pemanggilan skill, 5 tahap, gerbang persetujuan, efisiensi token, & jalur cepat |
+| [skills/sdd-lifecycle/SKILL.md](skills/sdd-lifecycle/SKILL.md) | Titik masuk skill SDD, progressive disclosure, & validator portabel ([scripts/validate-vault.py](skills/sdd-lifecycle/scripts/validate-vault.py)) |
+| [skills/sdd-lifecycle/references/](skills/sdd-lifecycle/references/) | Referensi proyek, web, mobile, ML/AI, produksi, design system, layar, vault, multi-agent, standar, & [katalog skill](skills/sdd-lifecycle/references/skills-catalog.md) |
+| [skills/sdd-teach/SKILL.md](skills/sdd-teach/SKILL.md) | Skill penjelasan keputusan SDD, walkthrough, & template ringkasan ([explanation-formats.md](skills/sdd-teach/references/explanation-formats.md)) |
+| [skills/ponytail/](skills/ponytail/) & [skills/playwright-cli/](skills/playwright-cli/) | Skill bundel untuk implementasi minimal dan verifikasi UI browser |
+| [templates/](templates/) | Template universal `AGENTS.md` serta adapter tipis untuk Claude Code, Cursor, & GitHub Copilot |
+| [scripts/](scripts/) | Installer [PowerShell](scripts/install.ps1), [Bash](scripts/install.sh), dan wrapper [validate-vault.py](scripts/validate-vault.py) |
+| [examples/](examples/) | Tiga contoh runnable: [csv-export](examples/csv-export/README.md), [web-form](examples/web-form/README.md), & [ml-classifier](examples/ml-classifier/README.md) |
+| [assets/](assets/) | Banner brand `dhurva tech`, ilustrasi blueprint isometrik, & diagram arsitektur vektor SVG |
 | [LICENSE](LICENSE) | Lisensi MIT |
 
-Saat memodifikasi toolkit, ubah aturan universal di `GLOBAL_SDD.md`, alur pemanggilan di `SKILL.md`, dan detail domain di referensi terkait. Periksa kembali contoh perintah di README ketika mengubah installer.
+---
+
+<div align="center">
+  <sub>Dirancang untuk kolaborasi manusia &amp; agen coding yang terukur, transparan, dan portabel · Berlisensi <a href="LICENSE">MIT</a></sub>
+</div>
