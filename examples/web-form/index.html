@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judul catatan</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #202824; background: #f6f7f3; font: 1rem/1.5 Roboto, sans-serif; }
+  main { margin: 8vh auto; max-width: 32rem; padding: 1.5rem; }
+  label, input, button { display: block; }
+  input, button { border: 1px solid #46574e; border-radius: .4rem; padding: .65rem 1rem; font: inherit; }
+  input { margin-block: .35rem; width: 100%; }
+  button { margin-block: 1rem; color: white; background: #28513d; cursor: pointer; }
+  [role="alert"] { color: #872d1b; }
+  :focus-visible { outline: 3px solid #176da0; outline-offset: 2px; }
+</style>
+<main>
+  <h1>Judul catatan</h1>
+  <form>
+    <label for="title">Judul</label>
+    <input id="title" aria-describedby="error">
+    <p id="error" role="alert"></p>
+    <button>Pratinjau</button>
+  </form>
+  <p role="status"></p>
+</main>
+<script>
+  const title = document.querySelector("#title");
+  const error = document.querySelector("#error");
+  const preview = document.querySelector('[role="status"]');
+  document.querySelector("form").addEventListener("submit", event => {
+    event.preventDefault();
+    const value = title.value.trim();
+    if (!value) {
+      preview.textContent = "";
+      error.textContent = "Isi judul sebelum membuat pratinjau.";
+      title.setAttribute("aria-invalid", "true");
+      title.focus();
+      return;
+    }
+    title.removeAttribute("aria-invalid");
+    error.textContent = "";
+    preview.textContent = "Pratinjau judul: " + value;
+  });
+</script>
+</html>
