@@ -51,11 +51,11 @@ Choose the entry point from the actual workspace. A repository containing only a
 2. Write/refresh `docs/vault/CODEBASE.md` using [vault-templates.md](./references/vault-templates.md): stack & versions, directory map, architecture patterns, data/API schemas, existing UI tokens or ML pipelines, build/test/lint commands, and hard constraints.
 3. **Binding Rule:** Every subsequent Intent, Unit, and Bolt must strictly conform to `CODEBASE.md`. Contradicting an existing convention requires explicit user approval via `ask_question`.
 
-### Stage 1: Intent (Brainstorming, Framing & Feasibility)
+### Stage 1: Intent & PRD (Brainstorming, Framing & Requirements)
 1. Clarify goals and trade-offs using the **Interactive Decision Protocol** (1–3 focused questions/batch, 2–4 concise multiple-choice options with **`(Recommended)` first**—using the agent's native choice UI when available or numbered options in chat).
-2. Confirm: target users, business KPI/success metric, platform track(s) (Web / Mobile / ML-AI), non-goals, constraints (budget, latency, privacy, offline, compliance), and stack.
-3. Write `docs/vault/INTENT.md`.
-4. **Gate 1:** Explicit user approval of `INTENT.md`.
+2. Confirm: target users/personas, problem evidence, business KPI/success metric, platform track(s) (Web / Mobile / ML-AI), explicit non-goals, constraints (budget, latency, privacy, offline, compliance), and stack.
+3. Write `docs/vault/PRD.md` (problem, personas, metrics, scope/non-goals, user journeys, prioritized `REQ-XX` mapped to `AC-XX`, NFRs/guardrails, open questions, decision log) and the lean binding contract `docs/vault/INTENT.md` (canonical `AC-XX` list validated by `validate-vault.py`).
+4. **Gate 1:** Explicit user approval of `PRD.md` and `INTENT.md`.
 
 ### Stage 2: Units, Specs & Design System
 1. Read the matching domain track reference (`web.md`, `mobile.md`, and/or `ml-ai.md`).
@@ -99,7 +99,8 @@ project-root/
 ├── DESIGN.md                    # UI tokens, component contracts (Web / Mobile)
 └── docs/vault/
     ├── CODEBASE.md              # Stage 0: Brownfield grounding (binding gate)
-    ├── INTENT.md                # Stage 1: Problem, scope, non-goals, KPIs
+    ├── PRD.md                   # Stage 1: Product requirements, personas, journeys, REQ-XX, decision log
+    ├── INTENT.md                # Stage 1: Lean binding contract, non-goals, canonical AC-XX
     ├── UNITS.md                 # Stage 2 & 3: Units, interfaces, ordered Bolts, status
     ├── MODEL_SPEC.md            # Stage 2 (ML/AI): Data, eval harness, guardrails
     └── RELEASE.md               # Stage 4: Launch checklist, rollback, ops sign-off

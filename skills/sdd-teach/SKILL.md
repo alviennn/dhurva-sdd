@@ -41,7 +41,7 @@ Match explanation depth to the stakes of the turn:
 `sdd-teach` does **not** create separate course directories (`lessons/`, `MISSION.md`) inside an application repository. All durable knowledge stays inside the existing Living Vault so other agents and teammates inherit it:
 
 - **`docs/vault/CODEBASE.md` (Stage 0):** Explain observed current behavior, affected callers/contracts, and baseline failures in plain terms before proposing changes.
-- **`docs/vault/INTENT.md` (Stage 1):** Translate vague goals into observable user outcomes and concrete non-goals; clarify what each Acceptance Criterion (`AC-XX`) proves.
+- **`docs/vault/PRD.md` & `docs/vault/INTENT.md` (Stage 1):** Translate vague goals into concrete personas, prioritized requirements (`REQ-XX`), observable user outcomes, explicit non-goals, and measurable Acceptance Criteria (`AC-XX`).
 - **`docs/vault/UNITS.md` & `DESIGN.md` / `MODEL_SPEC.md` (Stage 2):** Explain why Units/Bolts are split at those seams, what contracts or recovery states protect the user, and which risks remain.
 - **`AGENTS.md` (Continuous Persistence):** Whenever a decision or concept clarifies a standing project rule, record the concise rule + reason in **Confirmed Decisions & Do-Not-Repeat Rules** so it is never re-explained or violated later.
 - **Formatting templates:** Load [explanation-formats.md](./references/explanation-formats.md) when preparing a Gate brief, a Bolt handoff, a root-cause walkthrough, or an interactive practice check.

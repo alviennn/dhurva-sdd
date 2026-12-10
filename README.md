@@ -37,7 +37,7 @@
 | Tahap | Pekerjaan Agen | Artefak & Gerbang |
 | --- | --- | --- |
 | **0 · Ground** *(existing)* | Baca instruksi lokal, periksa working tree, telusuri entry point hingga konsumen, dan rekam baseline tes sebelum mengedit. | `docs/vault/CODEBASE.md` — acuan mengikat agar perubahan selaras dengan repo nyata. |
-| **1 · Intent** *(Idea)* | Pastikan aktor, masalah, ruang lingkup, non-goal, kendala, dan kriteria penerimaan (`AC-XX`) lewat pertanyaan terfokus. | **Gate 1** — persetujuan eksplisit atas `docs/vault/INTENT.md` sebelum perencanaan. |
+| **1 · Intent & PRD** *(Idea)* | Pastikan masalah, persona, KPI, kebutuhan `REQ-XX`, non-goal, alur utama/pemulihan, dan kriteria penerimaan (`AC-XX`). | **Gate 1** — persetujuan eksplisit atas `docs/vault/PRD.md` & `INTENT.md` sebelum perencanaan. |
 | **2 · Units & Design** *(Plan)* | Pecah fitur menjadi **Unit** & **Bolt** terurut, rancang sistem/layar UI atau kontrak evaluasi ML, lalu kunci aturan proyek. | **Gate 2** — persetujuan atas `UNITS.md`, `AGENTS.md`, serta `DESIGN.md` / `MODEL_SPEC.md`. |
 | **3 · Bolts** *(Build → Verify → Review)* | Implementasi 1:1 seminimal mungkin (`ponytail`), verifikasi dengan tes/browser/eval nyata, jalankan `code-review` 2 sumbu (*Standards + Spec*), lalu cek `--close`. | Bukti aktual `PASS:` ditautkan ke AC di `UNITS.md` sebelum lanjut ke Bolt berikutnya. |
 | **4 · Release** *(Ship)* | Lengkapi audit keamanan, paritas env/secrets, migrasi + rollback, observabilitas, lalu jalankan smoke test pascarilis. | **Gate 3** — konfirmasi eksplisit sebelum deploy produksi, tag rilis, atau submit store; hasil masuk `RELEASE.md`. |
@@ -146,7 +146,8 @@ Seluruh keputusan, spesifikasi, dan bukti verifikasi disimpan sebagai Markdown r
 | --- | --- | --- |
 | `AGENTS.md` | Bootstrap, Gate 2, atau saat aturan baru muncul | Perintah build/test/lint terverifikasi, konvensi, batas layanan pihak ketiga, keputusan tim |
 | `docs/vault/CODEBASE.md` | Stage 0 (sistem existing) | Revisi, peta area terdampak, kontrak, baseline tes, kendala |
-| `docs/vault/INTENT.md` | Stage 1 (Intent) | Tujuan, pengguna, ruang lingkup, non-goal, fakta domain, daftar `AC-XX` |
+| `docs/vault/PRD.md` | Stage 1 (proyek baru / fitur utama) | Masalah & bukti, persona, KPI, `REQ-XX` (`P0–P2`), non-goal, user journey, NFR/guardrails, & decision log ([template](templates/PRD.md)) |
+| `docs/vault/INTENT.md` | Stage 1 (kontrak ringkas) | Tujuan, lingkup, non-goal, fakta domain, log persetujuan, & daftar kanonis `AC-XX` untuk validator |
 | `docs/vault/UNITS.md` | Stage 2 & setiap Bolt | Unit, Bolt, pemetaan AC, status, bukti aktual `PASS:`, hambatan, titik lanjut |
 | `DESIGN.md` | Saat ada antarmuka UI | Token warna/tipografi/spasi, kontrak komponen, screen ID, alur & recovery state |
 | `docs/vault/MODEL_SPEC.md` | Saat ada ML / AI | Kontrak data, baseline, golden set, metrik, batas latensi/biaya, fallback |
@@ -318,7 +319,7 @@ Untuk menghemat token, mulai sesi baru (atau `/compact`) tepat setelah **Gate 2*
 | [skills/sdd-lifecycle/references/](skills/sdd-lifecycle/references/) | Referensi proyek, web, mobile, ML/AI, produksi, design system, layar, vault, multi-agent, standar, & [katalog skill](skills/sdd-lifecycle/references/skills-catalog.md) |
 | [skills/sdd-teach/SKILL.md](skills/sdd-teach/SKILL.md) | Skill penjelasan keputusan SDD, walkthrough, & template ringkasan ([explanation-formats.md](skills/sdd-teach/references/explanation-formats.md)) |
 | [skills/ponytail/](skills/ponytail/) & [skills/playwright-cli/](skills/playwright-cli/) | Skill bundel untuk implementasi minimal dan verifikasi UI browser |
-| [templates/](templates/) | Template universal `AGENTS.md` serta adapter tipis untuk Claude Code, Cursor, & GitHub Copilot |
+| [templates/](templates/) | Template universal `AGENTS.md`, [template PRD.md](templates/PRD.md), serta adapter tipis untuk Claude Code, Cursor, & GitHub Copilot |
 | [scripts/](scripts/) | Installer [PowerShell](scripts/install.ps1), [Bash](scripts/install.sh), dan wrapper [validate-vault.py](scripts/validate-vault.py) |
 | [examples/](examples/) | Tiga contoh runnable: [csv-export](examples/csv-export/README.md), [web-form](examples/web-form/README.md), & [ml-classifier](examples/ml-classifier/README.md) |
 | [assets/](assets/) | Banner brand `dhurva tech`, ilustrasi blueprint isometrik, & diagram arsitektur vektor SVG |

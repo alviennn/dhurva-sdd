@@ -34,10 +34,12 @@ Select the starting stage from the workspace. Use `references/project-workflows.
 - **Deliverable:** Inspect the real codebase and create/refresh **`docs/vault/CODEBASE.md`** (stack, directory map, existing patterns/conventions, data models, APIs, build/test commands, constraints).
 - **Binding Gate:** All subsequent Intent, Units, and Bolts are strictly bound to `CODEBASE.md`. Never propose patterns, libraries, or paths that contradict the grounded codebase without explicit user approval. *(Skip Stage 0 for brand-new greenfield projects.)*
 
-### Stage 1: Intent (Brainstorming & Discovery)
+### Stage 1: Intent & PRD (Brainstorming, Discovery & Product Requirements)
 - **Skills:** `sdd-lifecycle`, `brainstorming`, `grilling` (+ `prototype` when a quick throwaway proof settles a design question; + `product-marketing`, `customer-research`, `pricing` for GTM/growth scope)
-- **Deliverable:** Clarify business goals, users, platform track(s) (Web / Mobile / ML-AI), constraints, stack, and references via multiple-choice batches, then write **`docs/vault/INTENT.md`** (goal, audience, in-scope, non-goals, confirmed domain facts, measurable acceptance criteria).
-- **Gate 1:** Wait for explicit user approval of `INTENT.md` before Stage 2.
+- **Deliverables:** Clarify business goals, users, platform track(s) (Web / Mobile / ML-AI), constraints, stack, and references via multiple-choice batches, then write:
+  1. **`docs/vault/PRD.md`** (using `templates/PRD.md` / `vault-templates.md`: problem & evidence, personas, KPIs, in-scope vs explicit non-goals, user journeys & recovery flows, prioritized `REQ-XX` mapped to `AC-XX`, NFRs/guardrails, open questions, and product decision log — skip on Escape Hatch tweaks).
+  2. **`docs/vault/INTENT.md`** (lean 1-screen binding contract holding goal, scope, non-goals, confirmed domain facts, approval log, and canonical measurable `AC-XX` checks validated by `validate-vault.py`).
+- **Gate 1:** Wait for explicit user approval of `PRD.md` and `INTENT.md` before Stage 2.
 
 ### Stage 2: Units, Specs & Design System
 - Select applicable criteria from the skill’s `references/standards.md`. Link each consequential requirement to a source/version, acceptance criterion, and verification procedure.
@@ -72,7 +74,7 @@ Record the approved spec revision at each gate. If an approved AC changes, log i
 
 ## 4. Continuous-Sync Living Vault & Three-Tier Memory
 - **Tier 1 (Global Rule — `GEMINI.md` / `CLAUDE.md` / `AGENTS.md`):** Global SDD pipeline, decision protocol, anti-hallucination & safety guardrails (always loaded).
-- **Tier 2 (Portable Living Vault — root `AGENTS.md`, `DESIGN.md`, `docs/vault/{CODEBASE,INTENT,UNITS,MODEL_SPEC,RELEASE}.md`):** Agent-agnostic project source of truth, continuously synced after every Bolt so any agent can pick up cleanly without drift.
+- **Tier 2 (Portable Living Vault — root `AGENTS.md`, `DESIGN.md`, `docs/vault/{CODEBASE,PRD,INTENT,UNITS,MODEL_SPEC,RELEASE}.md`):** Agent-agnostic project source of truth, continuously synced after every Bolt so any agent can pick up cleanly without drift.
 - **Tier 3 (Skills & deep track specs):** Loaded on demand only when relevant.
 - **Two-Strike & Continuous Persistence:** Whenever the user establishes a rule or corrects a mistake, immediately record it in the Living Vault or root `AGENTS.md` so future turns, new sessions, and other agents never repeat it.
 
@@ -82,7 +84,7 @@ Record the approved spec revision at each gate. If an approved AC changes, log i
 - **Safety:** Ask before destructive/irreversible actions (deleting files/branches, force-pushing, schema drops, production deploys). Never hardcode or commit secrets, tokens, or `.env` files.
 - **Practicality & minimal skill load:** Accept plain-language requests (never require memorized skill names). Load at most **1–3 directly relevant skills** per step and only the active track reference (skip `skills-catalog.md` unless a niche skill is needed; skip UI/marketing/DB skills when untouched). Only create `DESIGN.md` / `MODEL_SPEC.md` / `RELEASE.md` when that scope applies.
 - **Token-saving reads & delegation:** Batch independent read/search/edit calls in parallel (keep Figma mutations sequential). Use targeted `StartLine`/`EndLine` reads for files >250 lines. Offload broad scans, multi-file lookups, or diffs to `caveman-explore`, `cavecrew`, or `research` subagents so raw file reads stay out of the main context.
-- **Compact output & vault hygiene:** Lead with the answer; summarize newly written files in 2–4 bullets with clickable `file:///` links instead of echoing contents. Keep Living Vault docs to dense 1-screen tables and record evidence as `<command> → <pass/fail summary>` (never paste raw logs or full diffs). Use `caveman` when terse output is requested and `caveman-compress` if `AGENTS.md`/`CLAUDE.md` grows bulky.
+- **Compact output & vault hygiene:** Lead with the answer; summarize newly written files in 2–4 bullets with clickable `file:///` links instead of echoing contents. Keep Living Vault docs to dense 1-screen tables (consult `PRD.md` at Stage 1–2 or on product ambiguity; drive routine Bolts from lean `INTENT.md` + `UNITS.md`) and record evidence as `<command> → <pass/fail summary>` (never paste raw logs or full diffs). Use `caveman` when terse output is requested and `caveman-compress` if `AGENTS.md`/`CLAUDE.md` grows bulky.
 - **Phase-boundary resets:** Recommend a fresh chat (or `/compact` / `handoff`) right after Gate 2 and between major Units so long sessions do not snowball input tokens.
 - **Custom skill & commit standards:** When authoring or upgrading any custom skill (`SKILL.md`), write a complete, deeply operational specification (`writing-skills` + `writing-for-agents`: frontmatter, philosophy, workspace/artifact layout & format references, step-by-step procedures, verification/feedback loops, reuse rules, and anti-patterns—never thin stubs). Split Git commits per logical section instead of bundling unrelated sections into a single commit.
 
