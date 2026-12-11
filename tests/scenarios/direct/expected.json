@@ -1,0 +1,9 @@
+{
+  "scenario": "direct",
+  "task": "fix typo in submit button label",
+  "files": ["src/components/LoginButton.tsx"],
+  "risk": "low",
+  "expected_lane": "direct",
+  "expected_vault_mode": "none",
+  "expected_gates": []
+}

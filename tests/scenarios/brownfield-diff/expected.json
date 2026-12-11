@@ -1,0 +1,10 @@
+{
+  "scenario": "brownfield-diff",
+  "task": "add date filter to csv export",
+  "files": ["src/export.py", "src/cli.py", "tests/test_export.py"],
+  "expected_lane": "assisted",
+  "expected_vault_mode": "scoped (docs/vault/changes/<feature>/{spec,tasks}.md)",
+  "planned_unit": "1",
+  "planned_files": ["src/export.py", "tests/test_export.py"],
+  "unplanned_file": "src/billing.py"
+}

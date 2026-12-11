@@ -1,0 +1,19 @@
+{
+  "scenario": "guarded",
+  "task": "migrate postgres auth schema with RLS policies",
+  "files": [
+    "db/migrations/0012_tenant_rls.sql",
+    "src/auth/session.ts",
+    "src/auth/middleware.ts",
+    "src/db/policies.sql",
+    "tests/auth_rls.test.ts",
+    "tests/migration.test.ts"
+  ],
+  "expected_lane": "guarded",
+  "expected_vault_mode": "full (docs/vault/ + scoped change if brownfield)",
+  "expected_gates": [
+    "Gate 1 (Intent & PRD)",
+    "Gate 2 (Units & Design)",
+    "Gate 3 (Release)"
+  ]
+}

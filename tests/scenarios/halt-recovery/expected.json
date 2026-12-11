@@ -1,0 +1,11 @@
+{
+  "scenario": "halt-recovery",
+  "task": "implement refund webhook handler",
+  "expected_lane": "guarded",
+  "halt_triggers": [
+    "Open Question",
+    "missing target file",
+    "validate-vault.py --close failure"
+  ],
+  "expected_action": "stop editing, report exact blocker, present 2-3 recovery options with (Recommended) first"
+}
