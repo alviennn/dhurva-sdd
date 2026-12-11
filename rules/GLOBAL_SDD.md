@@ -15,16 +15,30 @@ Whenever ambiguity, trade-offs, or uncovered choices appear—during Grounding, 
 
 ---
 
-## 2. Anti-Hallucination & Grounding Guarantees
+## 2. Anti-Hallucination, Grounding & Halt Protocol
 1. **Verify before asserting:** Confirm every file path, symbol, schema, API signature, package version, and CLI flag against the actual workspace or primary documentation before planning or coding.
 2. **No silent fabrication:** Never invent nonexistent modules, endpoints, props, or test results. If a fact cannot be verified, mark it `UNVERIFIED` and resolve it via research or `ask_question`.
 3. **Evidence before claims:** Run fresh verification (build, typecheck, tests, or live screenshots) in the current turn before reporting any Bolt or fix as passing or complete.
+4. **Mandatory Halt Protocol (STOP and ask — never loop or guess):** Immediately pause execution when any of these occur:
+   - PRD, `INTENT.md`, or `spec.md` is ambiguous, contradictory, or has a blocking `Open Question`.
+   - A target file, symbol, endpoint, or required dependency does not exist in the workspace.
+   - The requested change conflicts with locked Living Vault rules (`CODEBASE.md`, `INTENT.md`, `DESIGN.md`, `AGENTS.md`).
+   - `validate-vault.py` (`--close` or `--diff`) fails, or a test/build failure persists after **2 focused fix attempts**.
+5. **Recovery Protocol (anti-loop):** Stop editing immediately → report in 3 compact lines (trigger/command, exact observed error or conflict, preserved local state) → present 2–3 concrete recovery options with `(Recommended)` first (e.g., update spec & reopen Bolt, narrow scope, or revert to last passing state) and wait for user approval.
 
 ---
 
-## 3. The SDD Pipeline (`Ground → Intent → Units → Bolts → Release`)
+## 3. Zero-Token Execution Lanes & SDD Pipeline (`Ground → Intent → Units → Bolts → Release`)
 
-Select the starting stage from the workspace. Use `references/project-workflows.md` in the installed `sdd-lifecycle` skill for mixed projects, contract changes, baseline failures, and handoff. The escape hatch in section 6 still applies.
+Before creating any vault document, classify the task deterministically (0 LLM tokens) with `python .sdd/route_lane.py --task "<summary>" --files "<paths>"` (or `scripts/route_lane.py` from the installed `sdd-lifecycle` skill / toolkit checkout):
+
+| Lane | When Selected | Workflow & Vault Scope |
+| --- | --- | --- |
+| **`direct`** | 1–2 file fixes, typos, questions, or explicit `--skip-spec` (low risk) | Skip vault creation; execute directly and run a focused regression check (`verification-before-completion`). |
+| **`assisted`** | Moderate features/refactors (3–5 files, medium risk, 2–3 `REQ/AC`) | Brief 1–2 question alignment; track in scoped `docs/vault/changes/<feature>/{spec,tasks}.md`; build (`ponytail`/`tdd`) and run final verification + `code-review`. |
+| **`guarded`** | Large/high-risk changes (auth, DB/migrations, billing, release, ML, greenfield, >=6 files, >=4 `REQ/AC`) | Full 5-stage pipeline (`Ground → Intent & PRD → Units & Design → Bolts → Release`) with Gates 1–3 and `validate-vault.py --close`. |
+
+Select the starting stage from the workspace when running `assisted` or `guarded`. Use `references/project-workflows.md` in the installed `sdd-lifecycle` skill for mixed projects, contract changes, baseline failures, and handoff. The escape hatch in section 6 still applies.
 
 - **New project (greenfield).** A brief, empty repository, or SDD bootstrap files alone qualify. Start at Intent. Define the first user outcome and how to verify it before scaffolding. After Gate 2, build the smallest runnable slice that demonstrates it and record the commands to run and check it.
 - **Existing project (brownfield).** Start at Ground whenever implementation, shared configuration, or data contracts constrain the work, including a new module inside an existing application. Read local instructions and trace one affected workflow through its callers, data, and tests. Record current behavior and a relevant baseline check before editing. Reuse project conventions, preserve unrelated user edits, and verify both the requested change and affected existing behavior.
@@ -62,8 +76,8 @@ Record the approved spec revision at each gate. If an approved AC changes, log i
   1. **Build 1:1:** Implement one tight, verifiable Bolt strictly against the Living Vault specs (`ponytail`, `tdd`).
   2. **Align on surprises:** Trigger the **Interactive Decision Protocol** (`ask_question` + `(Recommended)` first) on any uncovered choice.
   3. **Verify with fresh evidence:** Run build, typecheck, lint, tests, `playwright-cli` / desktop+mobile screenshots (UI) or golden eval run (ML/AI), plus `antislop` and `security-audit` checks.
-  4. **Review & integrate:** Run two-axis `code-review` (Standards + Spec) on the diff, resolve findings, verify vault integrity (use `--close --unit <id>` when closing a Unit and `--close` for the whole project), and use `finishing-a-development-branch` / `pr` when ready to merge.
-  5. **Sync the Living Vault:** Update Bolt/Unit status, evidence, changed architecture/interfaces, and any new decisions in `docs/vault/` and root `AGENTS.md` before moving to the next Bolt.
+  4. **Review & integrate:** Run two-axis `code-review` (Standards + Spec) on the diff, resolve findings, verify vault integrity (use `--diff` for incremental Unit sync & drift detection, `--close --unit <id>` when closing a Unit, and `--close` for the whole project), and use `finishing-a-development-branch` / `pr` when ready to merge.
+  5. **Sync the Living Vault:** Update only the affected Unit(s) reported by `--diff` (incremental sync), recording Bolt status, evidence, changed interfaces, and new decisions in `docs/vault/` and root `AGENTS.md` before moving to the next Bolt.
 
 ### Stage 4: Production Release & Operations — *Release Gate*
 - **Skills:** `sdd-lifecycle` (`production.md`), `security-audit`, `verification-before-completion`, `pr`, `wizard` (for human-only infra/secrets/cutover steps) (+ `launch`, `directory-submissions`, `marketing-loops` for GTM launches; `/retro` post-ship to improve repo rules/checks)
@@ -74,7 +88,7 @@ Record the approved spec revision at each gate. If an approved AC changes, log i
 
 ## 4. Continuous-Sync Living Vault & Three-Tier Memory
 - **Tier 1 (Global Rule — `GEMINI.md` / `CLAUDE.md` / `AGENTS.md`):** Global SDD pipeline, decision protocol, anti-hallucination & safety guardrails (always loaded).
-- **Tier 2 (Portable Living Vault — root `AGENTS.md`, `DESIGN.md`, `docs/vault/{CODEBASE,PRD,INTENT,UNITS,MODEL_SPEC,RELEASE}.md`):** Agent-agnostic project source of truth, continuously synced after every Bolt so any agent can pick up cleanly without drift.
+- **Tier 2 (Portable Living Vault — root `AGENTS.md`, `DESIGN.md`, `docs/vault/changes/<feature>/{spec,tasks}.md`, `docs/vault/{CODEBASE,PRD,INTENT,UNITS,MODEL_SPEC,RELEASE}.md`):** Agent-agnostic project source of truth, continuously synced after every Bolt. Prefer **scoped context** (`docs/vault/changes/<feature>/{spec,tasks}.md`) per feature so sessions load only the active change rather than the entire repo vault.
 - **Tier 3 (Skills & deep track specs):** Loaded on demand only when relevant.
 - **Two-Strike & Continuous Persistence:** Whenever the user establishes a rule or corrects a mistake, immediately record it in the Living Vault or root `AGENTS.md` so future turns, new sessions, and other agents never repeat it.
 

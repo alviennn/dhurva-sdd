@@ -17,7 +17,7 @@ Use `sdd-teach` throughout all five stages and on the fast path. Explain consequ
 
 **Keep SDD lightweight, useful, and token-efficient:**
 - Accept plain-language requests (never ask the user to memorize skill names) and load at most **1–3 directly relevant skills** per step; skip unrelated tracks and only open `skills-catalog.md` when looking up a specialized skill.
-- Keep vault docs (`CODEBASE.md`, `INTENT.md`, `UNITS.md`, `AGENTS.md`) to dense 1-screen tables and log verification as `<command> → <pass/fail summary>` (no raw log dumps).
+- Keep vault docs compact: for feature/change work, use **scoped context** under `docs/vault/changes/<feature>/{spec,tasks}.md` and read only `AGENTS.md` + that change folder (open root `CODEBASE.md`/`INTENT.md`/`UNITS.md`/`DESIGN.md` only when shared contracts or design tokens are touched). Log verification as `<command> → <pass/fail summary>` (no raw log dumps).
 - Offload wide repo exploration or isolated sub-tasks to `caveman-explore`, `cavecrew`, or `research` subagents; use targeted line-range reads for large files, recommend a fresh session (or `/compact`) after Gate 2 and between major Units, and use the Escape Hatch for small fixes.
 
 At the start of each stage, invoke its applicable installed companion skills. For a new project begin Intent with `brainstorming` and `grilling` (and `prototype` if a quick proof is needed). For an existing project begin Ground with `caveman-explore`, `research`, or `investigate-first` when a wide scan or diagnosis is needed, then use the Intent skills. When entering UI or web engineering, invoke the applicable installed `design-taste-frontend`, `frontend-design`, `vercel-composition-patterns`, `vercel-react-best-practices`, `web-design-guidelines`, `antislop*`, or `figma-*` skills alongside the planning/verification skills (and `supabase-postgres-best-practices` for Postgres/Supabase schemas and queries). For marketing, CRO, SEO, analytics, or go-to-market scope, start with `product-marketing` and load only the matching `marketingskills` entries for the active stage. See [skills-catalog.md](./references/skills-catalog.md) for the full stage-by-stage companion catalog (including Matt Pocock engineering skills, Superpowers, Anthropic/Vercel/Supabase official skills, AntiSlop, Caveman, and `coreyhaines31/marketingskills`). If a companion is unavailable, run an equivalent check and record the method and limitations. Use the agent's catalog to resolve each family to a concrete skill.
@@ -39,7 +39,12 @@ Do **not** load every reference file. Read only the track(s) matching the active
 
 ---
 
-## 2. End-to-End 5-Stage Pipeline
+## 2. Execution Lanes & 5-Stage Pipeline
+
+Before drafting any vault file, run the zero-token router `python .sdd/route_lane.py --task "<summary>"` (or `scripts/route_lane.py` inside the installed `sdd-lifecycle` skill / toolkit checkout) and follow its lane:
+- **`direct`:** Small 1–2 file fix, typo, or explicit fast-path → skip vault creation; fix and run a focused regression check.
+- **`assisted`:** Moderate feature/refactor (3–5 files or medium risk) → brief clarification, scoped `docs/vault/changes/<feature>/{spec,tasks}.md`, build (`ponytail`/`tdd`), and verify + review.
+- **`guarded`:** Large or high-risk work (auth, schema/migrations, billing, release, ML, greenfield, >=6 files, >=4 `REQ/AC`) → full 5-stage pipeline with Gates 1–3 and `--close`.
 
 Choose the entry point from the actual workspace. A repository containing only a brief and toolkit files starts at Stage 1. A feature that depends on existing code, data, or shared build configuration starts at Stage 0, even when its own directory is new. Apply the project’s fast path for small fixes where appropriate.
 
@@ -80,8 +85,8 @@ For each Bolt in `docs/vault/UNITS.md`:
    - React / Postgres (when applicable): apply `vercel-react-best-practices` and `supabase-postgres-best-practices` during build and diff review.
    - ML/AI: reproducible eval run against golden dataset (quality, latency, cost, failure cases).
    - Security: targeted `security-audit` on auth, inputs, secrets, permissions, and prompt/data boundaries.
-4. **Review & Integrate:** Run two-axis `code-review` (Standards + Spec) against the base commit/branch (or `requesting-code-review` / `caveman-review`) and resolve findings. When closing a Unit or preparing a PR, run the installed validator from the project root. For a bootstrapped project use `python .sdd/validate-vault.py . --close --unit 1` (replace 1 with the Unit ID). For a global-only install use the same arguments with `scripts/validate-vault.py` inside the installed lifecycle skill. Use the default mode when checking plan structure. Then use `finishing-a-development-branch` and `pr`.
-5. **Sync Living Vault:** Update Bolt/Unit status, evidence, changed schemas/interfaces, and any new user rules in `docs/vault/` and root `AGENTS.md`.
+4. **Review & Integrate:** Run two-axis `code-review` (Standards + Spec) against the base commit/branch (or `requesting-code-review` / `caveman-review`) and resolve findings. Check for unplanned file drift and affected Units with `--diff` (`python .sdd/validate-vault.py . --diff`), then verify closure with `--close --unit <id>` (or `--change <feature>` for scoped changes; global-only installs use `scripts/validate-vault.py` inside the installed lifecycle skill). Use `finishing-a-development-branch` and `pr` when ready to merge.
+5. **Incremental Living Vault Sync:** Update only the affected Unit(s) reported by `--diff` (or `docs/vault/changes/<feature>/tasks.md`), recording Bolt status, `PASS:` evidence, changed schemas/interfaces, and any new user rules in root `AGENTS.md`.
 
 ### Stage 4: Production Release & Operations (*Release Gate*)
 1. Load [production.md](./references/production.md).
@@ -92,12 +97,25 @@ For each Bolt in `docs/vault/UNITS.md`:
 
 ---
 
-## 3. Universal Living Vault Layout (Multi-Agent Portable)
+## 3. Halt Protocol & Anti-Loop Recovery
+Stop editing and ask the user immediately—never guess or retry blindly—when:
+- **Ambiguous / conflicting spec:** PRD/spec has a blocking `Open Question` or contradicts an approved `AC-XX` / `CODEBASE.md` / `DESIGN.md` rule.
+- **Missing target:** An expected file, symbol, migration, or dependency is absent from the workspace.
+- **Validation or check failure:** `validate-vault.py` (`--close` / `--diff`) fails, or the same test/build check still fails after **2 focused fix attempts**.
+
+**Recovery steps:** (1) Halt edits and preserve local state; (2) state the exact trigger, observed error/diff, and affected Bolt/AC in 2–3 lines; (3) offer 2–3 recovery choices (`(Recommended)` first—e.g., clarify & update spec, align out-of-plan diff, or roll back the Bolt) and wait for confirmation. See [project-workflows.md](./references/project-workflows.md) for partial-Bolt handoff and baseline-failure handling.
+
+---
+
+## 4. Universal Living Vault Layout (Multi-Agent Portable)
 ```text
 project-root/
 ├── AGENTS.md                    # Universal project rules, commands, Do-Not-Repeat memory
 ├── DESIGN.md                    # UI tokens, component contracts (Web / Mobile)
 └── docs/vault/
+    ├── changes/<feature>/
+    │   ├── spec.md              # Scoped per-feature spec & AC-XX (read first to save tokens)
+    │   └── tasks.md             # Scoped per-feature Bolts, files & PASS evidence
     ├── CODEBASE.md              # Stage 0: Brownfield grounding (binding gate)
     ├── PRD.md                   # Stage 1: Product requirements, personas, journeys, REQ-XX, decision log
     ├── INTENT.md                # Stage 1: Lean binding contract, non-goals, canonical AC-XX

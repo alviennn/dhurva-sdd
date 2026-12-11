@@ -52,6 +52,18 @@ Classify from files, consumers, and deployed contracts. A new Git branch, missin
 | ML model, prompt, or dataset | Pin model/data or fixture versions and evaluation settings. Compare quality, latency, and cost against the agreed baseline and examine representative failure cases. |
 | Deployment or infrastructure | Verify environment-specific configuration, rollout order, health signal, rollback trigger, and recovery owner. Rehearse against an isolated environment where available. |
 
+## Halt Protocol & Anti-Loop Recovery
+
+Stop editing immediately and consult the user rather than looping or inventing workarounds when any halt trigger fires:
+
+| Halt Trigger | Immediate Stop Action | Recovery Options to Offer (`(Recommended)` First) |
+| --- | --- | --- |
+| Ambiguous PRD/spec or blocking `Open Question` | Do not infer product behavior or silently widen scope | Record the clarified rule in `PRD.md`/`spec.md` & `INTENT.md`, or defer the ambiguous requirement to Phase 2 |
+| Target file, symbol, or dependency missing | Do not fabricate paths, imports, or mock replacements | Re-ground the actual path in `CODEBASE.md`, install the approved dependency, or narrow the Bolt |
+| Conflict with locked vault (`CODEBASE.md`, `DESIGN.md`, `AGENTS.md`) | Preserve existing contracts and stop the edit | Log an explicit spec revision and reopen affected Bolts, or adapt the implementation to existing conventions |
+| `validate-vault.py` (`--close` / `--diff`) fails | Do not mark the Bolt/Unit `done` | Run missing checks / record `PASS:` evidence, map or revert unplanned file changes detected by `--diff` |
+| Repeated test/build failure (>2 focused attempts) | Stop patching blindly; capture exact failing output and diff | Switch to `systematic-debugging` / `diagnosing-bugs` with user alignment, split the Bolt, or revert to last green commit |
+
 ## When verification breaks down
 
 | Situation | Action | Evidence to leave |
