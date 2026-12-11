@@ -1,0 +1,4 @@
+*.sh text eol=lf
+*.ps1 text eol=crlf
+tests/scenarios/**/*.md text eol=lf
+tests/scenarios/**/*.json text eol=lf

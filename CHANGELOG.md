@@ -18,6 +18,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Slimmed `skills/playwright-cli/SKILL.md` from 510 lines to under 100 lines by offloading extended command tables to `skills/playwright-cli/references/command-reference.md`.
 - Trimmed boilerplate from `templates/AGENTS.md` and `templates/PRD.md` to reduce per-turn token overhead.
 
+### Fixed
+- Preserve LF in shell installers on Windows checkouts and use explicit UTF-8 decoding for CLI tests and Git output. The router and vault validator now read NUL-delimited Git paths so non-ASCII filenames survive drift checks.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added

@@ -5,7 +5,7 @@ import json
 import re
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 
 VAULT_META_FILES = {
@@ -24,10 +24,12 @@ def meaningful_evidence(value: str) -> bool:
 
 def normalize_relpath(raw: str) -> str:
     cleaned = raw.strip().strip("`'\"()[]")
-    cleaned = cleaned.replace("\\", "/")
-    while cleaned.startswith("./"):
-        cleaned = cleaned[2:]
-    return cleaned
+    if not cleaned:
+        return ""
+    path = PureWindowsPath(cleaned).as_posix()
+    if cleaned.endswith(("/", "\\")) and not path.endswith("/"):
+        return path + "/"
+    return path
 
 
 def looks_like_path_pattern(token: str) -> bool:
@@ -121,26 +123,26 @@ def parse_unit_file_map(units_text: str) -> dict[str, list[str]]:
 def get_git_diff_files(project: Path, base: str | None = None) -> tuple[list[str], str | None]:
     changed: list[str] = []
     if base:
-        cmds = [["git", "diff", "--name-only", base]]
+        cmds = [["git", "diff", "--name-only", "-z", base]]
     else:
         cmds = [
-            ["git", "diff", "--name-only", "HEAD"],
-            ["git", "diff", "--cached", "--name-only"],
+            ["git", "diff", "--name-only", "-z", "HEAD"],
+            ["git", "diff", "--cached", "--name-only", "-z"],
         ]
     saw_success = False
     last_err = ""
     for cmd in cmds:
-        res = subprocess.run(cmd, cwd=project, capture_output=True, text=True)
+        res = subprocess.run(cmd, cwd=project, capture_output=True, text=True, encoding="utf-8")
         if res.returncode == 0:
             saw_success = True
-            changed.extend(normalize_relpath(line) for line in res.stdout.splitlines() if line.strip())
+            changed.extend(normalize_relpath(line) for line in res.stdout.split("\0") if line)
         else:
             last_err = res.stderr.strip() or res.stdout.strip()
     if not saw_success and not base:
-        fallback = subprocess.run(["git", "diff", "--name-only"], cwd=project, capture_output=True, text=True)
+        fallback = subprocess.run(["git", "diff", "--name-only", "-z"], cwd=project, capture_output=True, text=True, encoding="utf-8")
         if fallback.returncode == 0:
             saw_success = True
-            changed.extend(normalize_relpath(line) for line in fallback.stdout.splitlines() if line.strip())
+            changed.extend(normalize_relpath(line) for line in fallback.stdout.split("\0") if line)
         else:
             last_err = fallback.stderr.strip() or last_err
     if not saw_success:

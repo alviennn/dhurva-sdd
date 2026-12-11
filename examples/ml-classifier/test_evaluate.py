@@ -14,7 +14,7 @@ SCRIPT = Path(__file__).resolve().with_name("evaluate.py")
 def run_candidate(candidate, cwd=None):
     return subprocess.run(
         [sys.executable, SCRIPT, "--candidate", candidate],
-        cwd=cwd, capture_output=True, text=True,
+        cwd=cwd, capture_output=True, text=True, encoding="utf-8",
     )
 
 

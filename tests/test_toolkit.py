@@ -32,7 +32,7 @@ class ToolkitTests(unittest.TestCase):
                     units.write_text(content, encoding="utf-8")
                     result = subprocess.run(
                         [sys.executable, ROOT / "scripts/validate-vault.py", project],
-                        capture_output=True, text=True,
+                        capture_output=True, text=True, encoding="utf-8",
                     )
                     self.assertEqual(result.returncode, int(bool(error)), result.stderr)
                     self.assertIn(error, result.stderr)
@@ -51,7 +51,7 @@ class ToolkitTests(unittest.TestCase):
                            + f"| B2 | AC-02 | {status} | {evidence} |\n")
                 (vault / "UNITS.md").write_text(content, encoding="utf-8")
                 return subprocess.run([sys.executable, ROOT / "scripts/validate-vault.py", ".", *flags],
-                                      cwd=project, capture_output=True, text=True)
+                                      cwd=project, capture_output=True, text=True, encoding="utf-8")
 
             for flags, status, evidence, error in [
                 ([], "todo", "", ""),
@@ -104,12 +104,12 @@ class ToolkitTests(unittest.TestCase):
             self.assertTrue((dest / "docs/vault").is_dir())
             shutil.copytree(EXAMPLE / "docs/vault", dest / "docs/vault", dirs_exist_ok=True)
             result = subprocess.run([sys.executable, ".sdd/validate-vault.py", "."],
-                                    cwd=dest, capture_output=True, text=True)
+                                    cwd=dest, capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Vault structure OK", result.stdout)
             routed = subprocess.run(
                 [sys.executable, ".sdd/route_lane.py", "--task", "fix typo", "--files", "README.md", "--json"],
-                cwd=dest, capture_output=True, text=True,
+                cwd=dest, capture_output=True, text=True, encoding="utf-8",
             )
             self.assertEqual(routed.returncode, 0, routed.stderr)
             self.assertEqual(json.loads(routed.stdout)["lane"], "direct")
@@ -138,12 +138,12 @@ class ToolkitTests(unittest.TestCase):
                 with self.subTest(agent=agent):
                     validator = home / agent / "skills/sdd-lifecycle/scripts/validate-vault.py"
                     result = subprocess.run([sys.executable, validator, "."], cwd=consumer,
-                                            capture_output=True, text=True)
+                                            capture_output=True, text=True, encoding="utf-8")
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertIn("Vault structure OK", result.stdout)
                     router = home / agent / "skills/sdd-lifecycle/scripts/route_lane.py"
                     routed = subprocess.run([sys.executable, router, "--task", "migrate auth schema", "--json"],
-                                            cwd=consumer, capture_output=True, text=True)
+                                            cwd=consumer, capture_output=True, text=True, encoding="utf-8")
                     self.assertEqual(routed.returncode, 0, routed.stderr)
                     self.assertEqual(json.loads(routed.stdout)["lane"], "guarded")
 
@@ -171,7 +171,7 @@ class ToolkitTests(unittest.TestCase):
                     cmd += ["--files", ",".join(expected["files"])]
                 if expected.get("risk"):
                     cmd += ["--risk", expected["risk"]]
-                result = subprocess.run(cmd, capture_output=True, text=True)
+                result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 payload = json.loads(result.stdout)
                 self.assertEqual(payload["lane"], expected["expected_lane"], payload)
@@ -183,7 +183,7 @@ class ToolkitTests(unittest.TestCase):
         skip = subprocess.run(
             [sys.executable, str(ROOT / "scripts/route_lane.py"),
              "--task", "migrate schema", "--skip-spec", "--json"],
-            capture_output=True, text=True,
+            capture_output=True, text=True, encoding="utf-8",
         )
         self.assertEqual(skip.returncode, 0, skip.stderr)
         self.assertEqual(json.loads(skip.stdout)["lane"], "direct")
@@ -196,14 +196,14 @@ class ToolkitTests(unittest.TestCase):
             (repo / "tests").mkdir(parents=True)
             (repo / "docs/vault").mkdir(parents=True)
 
-            (repo / "src/export.py").write_text("def export(): return 'a'\n", encoding="utf-8")
+            (repo / "src/résumé.py").write_text("def export(): return 'a'\n", encoding="utf-8")
             (repo / "src/import.py").write_text("def load(): return 'b'\n", encoding="utf-8")
             (repo / "src/billing.py").write_text("def charge(): return 1\n", encoding="utf-8")
             (repo / "tests/test_export.py").write_text("assert True\n", encoding="utf-8")
             (repo / "docs/vault/INTENT.md").write_text("- [x] AC-01 export\n- [x] AC-02 import\n", encoding="utf-8")
             (repo / "docs/vault/UNITS.md").write_text(
                 "## Unit 1: CSV Export\n"
-                "- **Files:** `src/export.py`, `tests/test_export.py`\n\n"
+                "- **Files:** `src\\résumé.py`, `tests/test_export.py`\n\n"
                 "| Bolt | Criteria | Status | Verification Evidence |\n"
                 "| --- | --- | --- | --- |\n"
                 "| B1 | AC-01 | done | PASS: export test 1 passed |\n\n"
@@ -212,7 +212,7 @@ class ToolkitTests(unittest.TestCase):
                 "| Bolt | Criteria | Status | Verification Evidence |\n"
                 "| --- | --- | --- | --- |\n"
                 "| B2 | AC-02 | todo | - |\n",
-                encoding="utf-8",
+                encoding="utf-8", newline="\r\n",
             )
 
             for git_cmd in (
@@ -225,15 +225,22 @@ class ToolkitTests(unittest.TestCase):
                 subprocess.run(git_cmd, cwd=repo, check=True, capture_output=True)
 
             # 1. Planned edit inside Unit 1 -> exit 0, incremental sync targets Unit 1 only
-            (repo / "src/export.py").write_text("def export(): return 'filtered'\n", encoding="utf-8")
+            (repo / "src/résumé.py").write_text("def export(): return 'filtered'\n", encoding="utf-8")
             planned = subprocess.run(
                 [sys.executable, str(ROOT / "scripts/validate-vault.py"), ".", "--diff", "--json"],
-                cwd=repo, capture_output=True, text=True,
+                cwd=repo, capture_output=True, text=True, encoding="utf-8",
             )
             self.assertEqual(planned.returncode, 0, planned.stderr)
             planned_data = json.loads(planned.stdout)
             self.assertEqual(planned_data["diff"]["affected_units"], [scenario["planned_unit"]])
             self.assertEqual(planned_data["diff"]["unplanned_files"], [])
+            self.assertEqual(planned_data["diff"]["changed_files"], ["src/résumé.py"])
+            routed = subprocess.run(
+                [sys.executable, ROOT / "scripts/route_lane.py", "--git-diff",
+                 "--file", r".\src\résumé.py", "--json"],
+                cwd=repo, capture_output=True, text=True, encoding="utf-8", check=True,
+            )
+            self.assertEqual(json.loads(routed.stdout)["file_count"], 1)
 
             # 2. Vault metadata edit alone does not cause drift
             (repo / "docs/vault/UNITS.md").write_text(
@@ -241,7 +248,7 @@ class ToolkitTests(unittest.TestCase):
             )
             meta_check = subprocess.run(
                 [sys.executable, str(ROOT / "scripts/validate-vault.py"), ".", "--diff", "--json"],
-                cwd=repo, capture_output=True, text=True,
+                cwd=repo, capture_output=True, text=True, encoding="utf-8",
             )
             self.assertEqual(meta_check.returncode, 0, meta_check.stderr)
 
@@ -249,7 +256,7 @@ class ToolkitTests(unittest.TestCase):
             (repo / scenario["unplanned_file"]).write_text("def charge(): return 2\n", encoding="utf-8")
             drifted = subprocess.run(
                 [sys.executable, str(ROOT / "scripts/validate-vault.py"), ".", "--diff", "--json"],
-                cwd=repo, capture_output=True, text=True,
+                cwd=repo, capture_output=True, text=True, encoding="utf-8",
             )
             self.assertEqual(drifted.returncode, 1)
             drift_data = json.loads(drifted.stdout)
@@ -264,12 +271,12 @@ class ToolkitTests(unittest.TestCase):
                 "## Unit 1: Date Filter\n"
                 "| Bolt | Criteria | Files | Status | Verification Evidence |\n"
                 "| --- | --- | --- | --- | --- |\n"
-                "| B1 | AC-01 | `src/export.py`, `src/billing.py` | done | PASS: unit tests passed |\n",
+                "| B1 | AC-01 | `src/résumé.py`, `src/billing.py` | done | PASS: unit tests passed |\n",
                 encoding="utf-8",
             )
             scoped = subprocess.run(
                 [sys.executable, str(ROOT / "scripts/validate-vault.py"), ".", "--change", "date-filter", "--close", "--diff", "--json"],
-                cwd=repo, capture_output=True, text=True,
+                cwd=repo, capture_output=True, text=True, encoding="utf-8",
             )
             self.assertEqual(scoped.returncode, 0, scoped.stderr)
             self.assertEqual(json.loads(scoped.stdout)["diff"]["affected_units"], ["1"])

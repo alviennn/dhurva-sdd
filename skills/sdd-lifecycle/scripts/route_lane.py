@@ -4,7 +4,7 @@ import json
 import re
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 
 HIGH_RISK_TERMS = (
@@ -123,21 +123,21 @@ LANE_METADATA = {
 
 def git_changed_files(project: Path) -> list[str]:
     result = subprocess.run(
-        ["git", "diff", "--name-only", "HEAD"],
+        ["git", "diff", "--name-only", "-z", "HEAD"],
         cwd=project,
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8",
     )
     if result.returncode != 0:
         result = subprocess.run(
-            ["git", "diff", "--name-only"],
+            ["git", "diff", "--name-only", "-z"],
             cwd=project,
             capture_output=True,
-            text=True,
+            text=True, encoding="utf-8",
         )
     if result.returncode != 0:
         return []
-    return [line.strip().replace("\\", "/") for line in result.stdout.splitlines() if line.strip()]
+    return [path for path in result.stdout.split("\0") if path]
 
 
 def strip_non_goals(text: str) -> str:
@@ -192,7 +192,9 @@ def route_task(
     req_count: int = 0,
     skip_spec: bool = False,
 ) -> dict:
-    normalized_files = [f.strip().replace("\\", "/") for f in (files or []) if f.strip()]
+    normalized_files = dict.fromkeys(
+        PureWindowsPath(path.strip()).as_posix() for path in (files or []) if path.strip()
+    )
     effective_count = file_count if file_count is not None else len(normalized_files)
     combined_text = f"{task}\n{prd_text}".strip()
     reasons: list[str] = []
@@ -267,7 +269,6 @@ def _execute(args: argparse.Namespace) -> int:
         files.extend(part.strip() for part in args.files_csv.split(",") if part.strip())
     if args.git_diff:
         files.extend(git_changed_files(args.project))
-    files = list(dict.fromkeys(files))
 
     prd_text, req_count = ("", 0)
     if args.prd is not None:
