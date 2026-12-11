@@ -61,6 +61,7 @@ fi
 if [[ -n "$PROJECT" ]]; then
   mkdir -p "$PROJECT/docs/vault" "$PROJECT/.cursor/rules" "$PROJECT/.github" "$PROJECT/.sdd"
   install_rule "$SKILL_SRC/sdd-lifecycle/scripts/validate-vault.py" "$PROJECT/.sdd/validate-vault.py"
+  install_rule "$SKILL_SRC/sdd-lifecycle/scripts/route_lane.py" "$PROJECT/.sdd/route_lane.py"
   install_rule "$REPO_ROOT/templates/AGENTS.md" "$PROJECT/AGENTS.md"
   install_rule "$REPO_ROOT/templates/CLAUDE.md" "$PROJECT/CLAUDE.md"
   install_rule "$REPO_ROOT/templates/cursor-sdd.mdc" "$PROJECT/.cursor/rules/sdd.mdc"

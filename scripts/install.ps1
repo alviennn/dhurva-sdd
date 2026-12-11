@@ -67,6 +67,7 @@ if ($Project -ne "") {
   New-Item -ItemType Directory -Force -Path (Join-Path $Project ".github") | Out-Null
   New-Item -ItemType Directory -Force -Path (Join-Path $Project ".sdd") | Out-Null
   Install-Rule (Join-Path $SkillSrc "sdd-lifecycle\scripts\validate-vault.py") (Join-Path $Project ".sdd\validate-vault.py")
+  Install-Rule (Join-Path $SkillSrc "sdd-lifecycle\scripts\route_lane.py") (Join-Path $Project ".sdd\route_lane.py")
 
   $agentsDest = Join-Path $Project "AGENTS.md"
   Install-Rule (Join-Path $RepoRoot "templates\AGENTS.md") $agentsDest
