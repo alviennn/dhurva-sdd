@@ -109,7 +109,7 @@ bash scripts/install.sh --target codex
 | --- | --- |
 | `AGENTS.md` | Disalin jika belum ada; file lama dipertahankan (`[KEEP]`). |
 | `CLAUDE.md`, `.cursor/rules/sdd.mdc`, `.github/copilot-instructions.md` | Adapter tipis menunjuk ke `AGENTS.md` dan `docs/vault/` tanpa duplikasi aturan. |
-| `.sdd/validate-vault.py` & `docs/vault/` | Validator portabel untuk root proyek konsumen + folder vault siap pakai. |
+| `.sdd/validate-vault.py`, `.sdd/route_lane.py`, & `docs/vault/` | Validator portabel (`--close`, `--diff`), router 0-token (`direct`/`assisted`/`guarded`), & folder vault siap pakai. |
 
 <details>
 <summary><strong>Cara memeriksa hasil pemasangan</strong></summary>
@@ -145,6 +145,7 @@ Seluruh keputusan, spesifikasi, dan bukti verifikasi disimpan sebagai Markdown r
 | File di Proyek Pengguna | Kapan Dibuat / Diperbarui | Isi Utama |
 | --- | --- | --- |
 | `AGENTS.md` | Bootstrap, Gate 2, atau saat aturan baru muncul | Perintah build/test/lint terverifikasi, konvensi, batas layanan pihak ketiga, keputusan tim |
+| `docs/vault/changes/<feature>/` | Fitur / perubahan terisolasi | `spec.md` & `tasks.md` ringkas agar sesi cukup memuat konteks fitur aktif (*scoped context*) |
 | `docs/vault/CODEBASE.md` | Stage 0 (sistem existing) | Revisi, peta area terdampak, kontrak, baseline tes, kendala |
 | `docs/vault/PRD.md` | Stage 1 (proyek baru / fitur utama) | Masalah & bukti, persona, KPI, `REQ-XX` (`P0–P2`), non-goal, user journey, NFR/guardrails, & decision log ([template](templates/PRD.md)) |
 | `docs/vault/INTENT.md` | Stage 1 (kontrak ringkas) | Tujuan, lingkup, non-goal, fakta domain, log persetujuan, & daftar kanonis `AC-XX` untuk validator |
@@ -205,15 +206,21 @@ Saat Gate 2, pilih kriteria dari standar yang berlaku dan catat versi sumber, sk
 
 ## Validasi Vault & Contoh yang Bisa Dijalankan
 
-### Validasi rencana & gerbang penutupan (`--close`)
+### Routing lane (0 token), validasi rencana, & deteksi drift (`--diff`)
 
 ```sh
-# Dari proyek konsumen yang sudah di-bootstrap:
+# 1. Klasifikasi lane deterministik sebelum membuat dokumen vault:
+python .sdd/route_lane.py --task "perbaiki typo label tombol" --files "src/Button.tsx"
+
+# 2. Validasi vault, deteksi drift git diff, & gerbang penutupan:
 python .sdd/validate-vault.py .                 # cek struktur rencana (menerima todo)
+python .sdd/validate-vault.py . --diff          # deteksi file di luar rencana & Unit terdampak
 python .sdd/validate-vault.py . --close --unit 1 # tutup Unit 1 saat Unit lain masih berjalan
 python .sdd/validate-vault.py . --close         # tutup seluruh proyek (wajib done + PASS:)
+python .sdd/validate-vault.py . --change <fitur> --close # tutup scoped change
 
 # Dari checkout toolkit ini:
+python scripts/route_lane.py --task "migrasi skema auth" --json
 python scripts/validate-vault.py <folder-proyek> --close
 ```
 
@@ -320,9 +327,10 @@ Untuk menghemat token, mulai sesi baru (atau `/compact`) tepat setelah **Gate 2*
 | [skills/sdd-teach/SKILL.md](skills/sdd-teach/SKILL.md) | Skill penjelasan keputusan SDD, walkthrough, & template ringkasan ([explanation-formats.md](skills/sdd-teach/references/explanation-formats.md)) |
 | [skills/ponytail/](skills/ponytail/) & [skills/playwright-cli/](skills/playwright-cli/) | Skill bundel untuk implementasi minimal dan verifikasi UI browser |
 | [templates/](templates/) | Template universal `AGENTS.md`, [template PRD.md](templates/PRD.md), serta adapter tipis untuk Claude Code, Cursor, & GitHub Copilot |
-| [scripts/](scripts/) | Installer [PowerShell](scripts/install.ps1), [Bash](scripts/install.sh), dan wrapper [validate-vault.py](scripts/validate-vault.py) |
+| [scripts/](scripts/) | Installer [PowerShell](scripts/install.ps1), [Bash](scripts/install.sh), router [route_lane.py](scripts/route_lane.py), & wrapper [validate-vault.py](scripts/validate-vault.py) |
 | [examples/](examples/) | Tiga contoh runnable: [csv-export](examples/csv-export/README.md), [web-form](examples/web-form/README.md), & [ml-classifier](examples/ml-classifier/README.md) |
 | [assets/](assets/) | Banner brand `dhurva tech`, ilustrasi blueprint isometrik, & diagram arsitektur vektor SVG |
+| [CONTRIBUTING.md](CONTRIBUTING.md) & [CHANGELOG.md](CHANGELOG.md) | Panduan kontribusi, invarian ukuran/token, & catatan rilis |
 | [LICENSE](LICENSE) | Lisensi MIT |
 
 ---
