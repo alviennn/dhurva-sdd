@@ -11,6 +11,10 @@ project-root/
 ├── .github/copilot-instructions.md # Optional 2-line pointer to AGENTS.md (for Copilot)
 ├── DESIGN.md                    # UI tokens & component contracts (Web / Mobile)
 └── docs/vault/
+    ├── changes/
+    │   └── <feature>/
+    │       ├── spec.md          # Scoped per-feature spec & AC-XX (default read unit)
+    │       └── tasks.md         # Scoped per-feature Bolts, touched files & PASS evidence
     ├── CODEBASE.md              # Stage 0: Brownfield grounding (binding gate)
     ├── PRD.md                   # Stage 1: Product requirements, personas, journeys, REQ-XX, decision log
     ├── INTENT.md                # Stage 1: Lean binding contract, non-goals, canonical AC-XX

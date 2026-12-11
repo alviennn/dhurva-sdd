@@ -2,6 +2,35 @@
 
 Use these compact skeletons when creating files in `docs/vault/` and root `AGENTS.md`. Never pad with prose.
 
+> **Scoped Context First (Token Efficiency):** For discrete features or changes, prefer creating **`docs/vault/changes/<feature>/spec.md`** and **`docs/vault/changes/<feature>/tasks.md`**. Load only `AGENTS.md` plus that feature's `spec.md` and `tasks.md` during active sessions—do not load unrelated repo-wide vault docs unless a shared contract or design token is touched.
+
+---
+
+## `docs/vault/changes/<feature>/spec.md` (Scoped Feature Spec)
+```markdown
+# Change Spec: `<feature-name>`
+- **Lane:** `assisted / guarded` | **Tracks:** `[ ] Web [ ] Mobile [ ] ML/AI` | **Status:** `Draft / Approved / Done`
+- **Problem & Outcome (1–2 lines):** `<what changes for the user>`
+- **In-Scope:** `<bullets>` | **Non-Goals:** `<bullets>`
+- **Touched Files / Contracts:** `<paths or interfaces>`
+
+## Acceptance Criteria
+- [ ] AC-01 — Given `<state>`, when `<action>`, then `<observable result>`.
+- [ ] AC-02 — `<recovery or backwards-compatibility check>`.
+```
+
+## `docs/vault/changes/<feature>/tasks.md` (Scoped Bolt Tracker)
+```markdown
+# Tasks: `<feature-name>`
+
+## Unit 1: `<Scoped Unit Name>`
+- **Files:** `<path/a, path/b>` *(used by `validate-vault.py --diff`)*
+
+| Bolt | Criteria | Description | Files | Status | Verification Evidence |
+| --- | --- | --- | --- | --- | --- |
+| B1.1 | AC-01 | `<tight slice>` | `<path/a>` | `todo / in-progress / done` | `<PASS: command → observed result>` |
+```
+
 ---
 
 ## `docs/vault/CODEBASE.md` (Stage 0 — Brownfield Binding Gate)
@@ -102,6 +131,7 @@ Use for new products, major features, or multi-module work (standalone copy also
 - **Plan approval:** `<revision, approver, date, approved artifacts>`
 
 ## Unit 1: `<Unit Name>`
+- **Files:** `<path/a, path/b, dir/>` *(used by `validate-vault.py --diff` for drift detection & incremental sync)*
 - **Scope & Interfaces:** `<API/UI/Data contract>`
 - **Dependencies / Risks:** `<list>`
 - **Acceptance Criteria:** `<checkable list>`
