@@ -2,6 +2,35 @@
 
 Use this during Stage 2 for work with a human-facing interface. Maintain the decisions in the project's root `DESIGN.md`. Link an existing library, component catalog, or theme source wherever it already owns a decision. For a small change, document the affected roles and components. For a new product or redesign, work through the sections below using a representative screen to exercise the system.
 
+## Required design system contents
+
+Organize the design system by elements and variables, not by phone/tablet editions. A complete system must cover the following contents in `DESIGN.md` or linked canonical catalogs. Small changes update the affected entries without rebuilding the whole catalog. Keep existing screen and responsive-behavior checks.
+
+| Section | Required contents |
+| --- | --- |
+| 01 Sampul | Product/system name, version, owner, date, scope, and contents index. |
+| 02 Warna | Primitive palette, semantic roles, theme values, foreground/background pairs, and measured contrast ratios with results. |
+| 03 Tipografi | Font families and fallbacks, weights (including Medium when used), sizes, line heights, tracking, and usage examples. |
+| 04 Layout | Spacing, grid, columns, gutters, padding, width constraints, alignment, density, responsive rules, radius, borders, elevation, and layering. |
+| 05 Ikon (44 ikon) | A catalog of 44 distinct named icons with previews, purpose, asset/library source, grid, size, stroke/fill, alignment, color roles, and accessible-label rules. Do not count size or state variants as distinct icons. |
+| 06 Copywriting | Voice, tone, terminology, capitalization, labels, action verbs, hints, validation, empty/loading/success/error messages, recovery instructions, and localization examples. |
+| 07 Button & aksi | Primary, secondary, tertiary, destructive, link, and icon actions; sizes, icon placement, hierarchy, loading, disabled behavior, and duplicate-activation prevention. |
+| 08 Form | Input, Dropdown, Checkbox, Radio, Option Card, Toggle, Baris Toggle, Terisi Otomatis, Input OTP, Kamera KTP, Kepala/Navigasi Formulir, and other required field patterns. Include labels, hints, validation, required/optional rules, autofill, masking, focus, and retained input. For capture flows include permission denial, preview, retake, and failure recovery. |
+| 09 Menu & kartu | Menu items, groups, separators, selection, card anatomy, content/action slots, interactive variants, overflow, and empty content. |
+| 10 Status & identitas | Badges, tags, alerts, progress, avatars, identity labels, semantic status mapping, and non-color status cues. |
+| 11 Navigasi | Navigation items, tabs, breadcrumbs, pagination, and Stepper; current/completed/error states, transitions, Back behavior, and keyboard/focus rules. |
+| 12 Overlay | Dialog, Sheet, DatePicker, and LoadingOverlay; opening, dismissal, focus containment/return, backdrop, stacking, scroll ownership, validation, and interrupted operations. |
+| 13 Panduan UX | General interaction guidance, action hierarchy, feedback, accessibility, input methods, error prevention, recovery, and content resilience without device-specific editions. |
+| 14 Referensi Gaya | Source links/assets, the specific decision each reference informs, adopted and excluded traits, and source version or access date. |
+| 15 Taksonomi Data | Domain terms, entity/field labels, categories, status vocabulary, data types, date/number/currency/unit formatting, and distinctions between missing, empty, and zero values. |
+| 16 Variabel & token | Central registry of primitive, semantic, and component variables: names, types, values, units, aliases, modes, consumers, and implementation sources. Include motion duration/easing and reduced-motion rules where used. |
+| 17 Skala huruf per peran | Map display, heading, body, label, caption, button, and numeric roles to typography tokens; record size, weight, line height, tracking, and scaling behavior per role. |
+| 18 Identitas aplikasi | Application name, logo/wordmark, app icon, brand assets, clear space, minimum size, backgrounds, and permitted/prohibited usage. |
+
+Document the actual values and examples, not headings alone. Each element must reference its variables and the component contract below, including anatomy, variants, sizes, states, interactions, accessibility, and recovery. Each variable must resolve to a concrete value or an existing canonical source; mark unresolved values as `UNVERIFIED` rather than inventing them. If an element does not apply to the product, retain its catalog entry with a reason and resolve the exception at Gate 2.
+
+At Gate 2, review coverage of every section, count the 44 distinct icon entries, check variable aliases and consumers, and record missing values or states as unresolved checks. A screenshot or a list of component names alone is insufficient evidence of a complete system.
+
 ## 1. Establish the design brief
 
 - Identify the primary user, task, frequency of use, device, input method, and environment. A dispatcher scanning exceptions needs different density and emphasis from a customer making a first booking.
@@ -59,14 +88,30 @@ Document how to consume tokens and components in code. If a design tool is in us
 
 ```markdown
 # Product UI
-## Users, critical tasks, and design principles
-## Existing sources, supported platforms, themes, and languages
-## Semantic tokens and their implementation
-| Role | Value or source by mode | Usage | Checked pairing |
-| --- | --- | --- | --- |
-## Components and patterns
-| Component / source | Variants and states | Input and accessibility | Consumers |
-| --- | --- | --- | --- |
+## 01 Sampul
+Include users, critical tasks, principles, existing sources, themes, and languages.
+## 02 Warna
+## 03 Tipografi
+## 04 Layout
+## 05 Ikon (44 ikon)
+| Icon ID / name | Preview / source | Purpose | Variables | Accessibility |
+| --- | --- | --- | --- | --- |
+## 06 Copywriting
+## 07 Button & aksi
+## 08 Form
+## 09 Menu & kartu
+## 10 Status & identitas
+## 11 Navigasi
+## 12 Overlay
+For each component section, include its full behavior contract and token mapping.
+## 13 Panduan UX
+## 14 Referensi Gaya
+## 15 Taksonomi Data
+## 16 Variabel & token
+| Name | Type | Value / unit / alias by mode | Usage / consumers | Implementation source |
+| --- | --- | --- | --- | --- |
+## 17 Skala huruf per peran
+## 18 Identitas aplikasi
 ## Screens and acceptance
 | Screen ID | Route or destination | Task / AC | Spec or frame | Verified build |
 | --- | --- | --- | --- | --- |
