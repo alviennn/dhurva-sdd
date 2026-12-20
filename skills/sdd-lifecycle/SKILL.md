@@ -54,6 +54,8 @@ Do **not** load every reference file. Read only the track(s) matching the active
 
 ## 2. Execution Lanes & 5-Stage Pipeline
 
+At intake, run the installed skill's scripts/workflow.py inspect with the project root, task and affected files. Use its guarded result for high risk even when the legacy router reports direct for skip-spec. Resolve BLOCKED issues before dependent work. For guarded work, bind the active Unit's existing files and contracts before editing. Use preview for UI artifacts, checkpoint and resume at handoff, sync for external changes and delivery to check evidence. See references/project-workflows.md for usage. Never treat a presence check as an independent review.
+
 Before drafting any vault file, run the zero-token router `python .sdd/route_lane.py --task "<summary>"` (or `scripts/route_lane.py` inside the installed `sdd-lifecycle` skill / toolkit checkout) and follow its lane:
 - **`direct`:** Small 1–2 file fix, typo, or explicit fast-path → skip vault creation; fix and run a focused regression check.
 - **`assisted`:** Moderate feature/refactor (3–5 files or medium risk) → brief clarification, scoped `docs/vault/changes/<feature>/{spec,tasks}.md`, build (`ponytail`/`tdd`), and verify + review.
