@@ -68,6 +68,18 @@ python scripts/workflow.py migrate-data lama --source data.db --mapping peta.jso
 
 Tujuan relatif terhadap direktori kerja. Siapkan folder tujuan terlebih dahulu. Setelah pemeriksaan isi dan integritas, publikasi memakai hard link lokal tanpa menimpa berkas lama. Hasil identik dapat digunakan ulang. Saat konflik, pertahankan database lama dan pilih tujuan kosong. Uji konsumen sebelum beralih. Perubahan tipe, konversi mesin lain dan database produksi tidak didukung.
 
+### Uji paralel lokal
+
+Gunakan hanya runner tepercaya yang berjalan sebagai satu proses, tanpa turunan atau akses produksi. Jalankan di dua salinan proyek terisolasi. Runner menerima satu nilai JSON lewat stdin per kasus dan harus mencetak hasil deterministik ke stdout. Contoh `lama/cases.json` berisi `{"valid":{"qty":2},"empty":{"qty":0}}`. ID kasus tampil di laporan, jadi jangan memakai informasi sensitif sebagai ID.
+
+```sh
+python scripts/workflow.py compare-runs lama --target baru --cases cases.json \
+  --legacy-cmd '["/usr/bin/python3","runner.py"]' \
+  --candidate-cmd '["/usr/bin/node","runner.js"]' --timeout 10 --approve --json
+```
+
+Sesuaikan jalur absolut program dengan mesin lokal. Di Windows, gunakan jalur seperti `C:/Python/python.exe` di dalam array JSON. Argumen diberikan langsung tanpa shell. Pakai `--approve` hanya setelah meninjau dua perintah. Ini menjalankan kode lokal dengan izin pengguna dan tidak menyediakan sandbox. Laporan membandingkan byte stdout tanpa mencetak payload, stdout atau stderr. Keluaran kosong, hasil berbeda, exit gagal dan timeout memblokir perbandingan. Batas waktu berlaku per proses per kasus. Hasil sama hanya berlaku untuk kasus yang diuji.
+
 ## Mulai Cepat
 
 Bootstrap proyek menambahkan `/docs/` ke `.gitignore` dan menjaga aturan sebelumnya. Dokumen diskusi tetap lokal. Jika muncul `TRACKED_DOCS`, Git sudah melacak sebagian file. Installer mempertahankan indeks Git. Agent harus mengecualikan direktori itu saat commit dan meminta persetujuan sebelum melepas pelacakan. Aturan ini hanya berlaku di root proyek. Contoh di `examples/*/docs/` tetap bisa diuji.

@@ -405,6 +405,8 @@ def unit(root, a):
 
 
 ACTIONS = {"inspect": inspect, "bind": bind, "preview": preview, "sync": sync, "checkpoint": checkpoint, "resume": checkpoint, "delivery": delivery, "index": index, "remember": memory, "recall": memory, "promote": memory, "undo": memory, "parity": parity, "unit": unit}
+ACTIONS["compare-runs"] = lambda root, args: run_path(str(HERE / "compare_runs.py"))["run"](
+    root, args, result, inventory)
 ACTIONS["migrate-data"] = lambda root, args: run_path(str(HERE / "migrate_data.py"))["run"](
     root, args, result, inventory)
 ACTIONS["map-features"] = lambda root, args: run_path(str(HERE / "map_features.py"))["run"](
@@ -436,6 +438,10 @@ def main():
     parser.add_argument("--source")
     parser.add_argument("--mapping")
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--legacy-cmd")
+    parser.add_argument("--candidate-cmd")
+    parser.add_argument("--cases")
+    parser.add_argument("--timeout", type=float, default=30)
     a = parser.parse_args()
     try:
         root = a.project.resolve(strict=True)

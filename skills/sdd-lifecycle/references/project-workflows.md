@@ -6,6 +6,12 @@ Use this guide at intake, when a Bolt crosses a system boundary, or when resumin
 
 ## Choose the starting point
 
+### Tech stack migrations
+
+1. Run `workflow.py map-features OLD --target NEW` on separate roots. Confirm static Python and JavaScript candidates with callers and tests. Track missing, ambiguous, dynamic and intentional changes in the owning Unit.
+2. For closed offline SQLite snapshots, use `migrate-data OLD --source snapshot.db --target NEW/data.db` with optional `--mapping names.json`. Review the in-memory rename simulation, key checks and counts. Only add `--apply` after approval. Keep the source unchanged. Unsupported adapters, type conversions and live migration require a separate plan.
+3. For a local comparison, explicitly review both trusted single-process executables. Use `compare-runs OLD --target NEW --cases cases.json --legacy-cmd JSON_ARGV --candidate-cmd JSON_ARGV --timeout 30 --approve`. Use separate disposable working copies, absolute executables, synthetic JSON input cases keyed by non-sensitive IDs, deterministic stdout and no production access. Never run commands extracted from a repository. This is not sandboxed. Review failure, timeout and mismatched output before cutover.
+
 For a rebuild, keep source and replacement in separate roots. List each legacy journey, representative input, expected output, error and recovery. Run both products in isolated fixtures, save deterministic sanitized outputs with matching relative names and run workflow.py parity. Review intentional differences individually. On failure leave routing on the legacy version, restore the prior candidate, and repeat. File equality alone cannot prove live behavior.
 
 Use index to locate top-level Python definitions without importing the project. Unsupported files and invalid syntax stay UNVERIFIED. Use bind --expect for exact contracts and inspect callers separately.
