@@ -59,6 +59,21 @@ if [[ "$TARGET" == "codex" || "$TARGET" == "all" ]]; then
 fi
 
 if [[ -n "$PROJECT" ]]; then
+  mkdir -p "$PROJECT"
+  ignore="$PROJECT/.gitignore"
+  if [[ -L "$ignore" ]]; then
+    echo "Refusing to edit a linked .gitignore" >&2
+    exit 1
+  fi
+  if [[ ! -f "$ignore" || "$(tail -n 1 "$ignore" | tr -d '\r')" != "/docs/" ]]; then
+    if [[ -s "$ignore" && -n "$(tail -c 1 "$ignore")" ]]; then
+      printf '\n' >> "$ignore"
+    fi
+    printf '/docs/\n' >> "$ignore"
+  fi
+  if command -v git >/dev/null && [[ -n "$(git -C "$PROJECT" ls-files -- docs 2>/dev/null)" ]]; then
+    echo "[TRACKED_DOCS] Existing docs remain tracked. Exclude them from commits and request approval before untracking."
+  fi
   mkdir -p "$PROJECT/docs/vault" "$PROJECT/.cursor/rules" "$PROJECT/.github" "$PROJECT/.sdd"
   install_rule "$SKILL_SRC/sdd-lifecycle/scripts/validate-vault.py" "$PROJECT/.sdd/validate-vault.py"
   install_rule "$SKILL_SRC/sdd-lifecycle/scripts/route_lane.py" "$PROJECT/.sdd/route_lane.py"

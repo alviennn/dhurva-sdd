@@ -62,6 +62,20 @@ if ($Target -eq "codex" -or $Target -eq "all") {
 if ($Project -ne "") {
   $Project = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Project)
   New-Item -ItemType Directory -Force -Path $Project | Out-Null
+  $ignore = Join-Path $Project ".gitignore"
+  if ((Test-Path -LiteralPath $ignore) -and ((Get-Item -LiteralPath $ignore -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+    throw "Refusing to edit a linked .gitignore"
+  }
+  $contents = if (Test-Path -LiteralPath $ignore) { [IO.File]::ReadAllText($ignore) } else { "" }
+  if ($contents.TrimEnd() -notmatch '(?m)(^|\n)/docs/\z') {
+    $newline = if ($contents.Contains("`r`n")) { "`r`n" } else { "`n" }
+    $separator = if ($contents -and !$contents.EndsWith([string][char]10)) { $newline } else { "" }
+    [IO.File]::AppendAllText($ignore, $separator + "/docs/" + $newline, [Text.UTF8Encoding]::new($false))
+  }
+  if (Get-Command git -ErrorAction SilentlyContinue) {
+    $trackedDocs = git -C $Project ls-files -- docs 2>$null
+    if ($trackedDocs) { Write-Host "[TRACKED_DOCS] Existing docs remain tracked. Exclude them from commits and request approval before untracking." }
+  }
   New-Item -ItemType Directory -Force -Path (Join-Path $Project "docs\vault") | Out-Null
   New-Item -ItemType Directory -Force -Path (Join-Path $Project ".cursor\rules") | Out-Null
   New-Item -ItemType Directory -Force -Path (Join-Path $Project ".github") | Out-Null

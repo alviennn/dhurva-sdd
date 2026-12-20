@@ -100,7 +100,16 @@ class ToolkitTests(unittest.TestCase):
             self.assertNotEqual(invalid.returncode, 0)
             self.assertFalse(dest.exists())
             install = cmd + [target, "none", project, str(dest)]
+            dest.mkdir()
+            ignore = dest / ".gitignore"
+            ignore.write_bytes(b"cache/")
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=dest, text=True)
+            git("init", "-q")
             subprocess.run(install, check=True)
+            self.assertEqual(ignore.read_text().splitlines(), ["cache/", "/docs/"])
+            (dest / "docs/private.md").write_text("local notes")
+            self.assertEqual(git("check-ignore", "docs/private.md").strip(), "docs/private.md")
             self.assertTrue((dest / "docs/vault").is_dir())
             shutil.copytree(EXAMPLE / "docs/vault", dest / "docs/vault", dirs_exist_ok=True)
             result = subprocess.run([sys.executable, ".sdd/validate-vault.py", "."],
@@ -118,6 +127,14 @@ class ToolkitTests(unittest.TestCase):
                 self.assertTrue((dest / name).is_file())
                 (dest / name).write_bytes(b"team instructions\r\n")
             subprocess.run(install, check=True)
+            self.assertEqual(ignore.read_text().splitlines().count("/docs/"), 1)
+            git("add", "--all")
+            self.assertEqual(git("ls-files", "docs"), "")
+            git("add", "-f", "docs/private.md")
+            index = git("ls-files", "--stage")
+            rerun = subprocess.run(install, capture_output=True, text=True, check=True)
+            self.assertIn("TRACKED_DOCS", rerun.stdout)
+            self.assertEqual(index, git("ls-files", "--stage"))
             for name in files:
                 self.assertEqual((dest / name).read_bytes(), b"team instructions\r\n")
 
