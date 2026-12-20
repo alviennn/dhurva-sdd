@@ -56,6 +56,8 @@ Do **not** load every reference file. Read only the track(s) matching the active
 
 ## 2. Execution Lanes & 5-Stage Pipeline
 
+Keep the project-root `/docs/` local. Before creating vault files, ensure the root .gitignore excludes `/docs/` while preserving existing rules. Stage only intended paths. Before each commit inspect `git diff --cached --name-only -- docs/` and block the commit if any root docs are staged. Never force-add them. If `git ls-files -- docs/` lists tracked files, warn and obtain explicit approval before untracking. Preserve local files and existing history. Nested example fixtures remain in scope.
+
 At intake, run the installed skill's scripts/workflow.py inspect with the project root, task and affected files. Use its guarded result for high risk even when the legacy router reports direct for skip-spec. Resolve BLOCKED issues before dependent work. For guarded work, bind the active Unit's existing files and contracts before editing. Use preview for UI artifacts, checkpoint and resume at handoff, sync for external changes and delivery to check evidence. See references/project-workflows.md for usage. Never treat a presence check as an independent review.
 
 Before drafting any vault file, run the zero-token router `python .sdd/route_lane.py --task "<summary>"` (or `scripts/route_lane.py` inside the installed `sdd-lifecycle` skill / toolkit checkout) and follow its lane:

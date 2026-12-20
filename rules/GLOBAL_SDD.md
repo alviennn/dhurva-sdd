@@ -92,6 +92,7 @@ Record the approved spec revision at each gate. If an approved AC changes, log i
 ---
 
 ## 4. Continuous-Sync Living Vault & Three-Tier Memory
+- Keep the project-root `/docs/` local. Before creating vault files, ensure the root .gitignore excludes `/docs/` while preserving existing rules. Stage only intended paths. Before each commit inspect `git diff --cached --name-only -- docs/` and block the commit if any root docs are staged. Never force-add them. If `git ls-files -- docs/` lists tracked files, warn and obtain explicit approval before untracking. Preserve local files and existing history. Nested example fixtures remain in scope.
 - **Tier 1 (Global Rule — `GEMINI.md` / `CLAUDE.md` / `AGENTS.md`):** Global SDD pipeline, decision protocol, anti-hallucination & safety guardrails (always loaded).
 - **Tier 2 (Portable Living Vault — root `AGENTS.md`, `DESIGN.md`, `docs/vault/changes/<feature>/{spec,tasks}.md`, `docs/vault/{CODEBASE,PRD,INTENT,UNITS,MODEL_SPEC,RELEASE}.md`):** Agent-agnostic project source of truth, continuously synced after every Bolt. Prefer **scoped context** (`docs/vault/changes/<feature>/{spec,tasks}.md`) per feature so sessions load only the active change rather than the entire repo vault.
 - **Tier 3 (Skills & deep track specs):** Loaded on demand only when relevant.

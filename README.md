@@ -49,6 +49,8 @@
 
 ## Mulai Cepat
 
+Bootstrap proyek menambahkan `/docs/` ke `.gitignore` dan menjaga aturan sebelumnya. Dokumen diskusi tetap lokal. Jika muncul `TRACKED_DOCS`, Git sudah melacak sebagian file. Installer mempertahankan indeks Git. Agent harus mengecualikan direktori itu saat commit dan meminta persetujuan sebelum melepas pelacakan. Aturan ini hanya berlaku di root proyek. Contoh di `examples/*/docs/` tetap bisa diuji.
+
 ### Buka satu Unit
 
 Pada rencana baru, cari hasil yang dituju di `docs/vault/UNITS.md` milik proyek. Jika sudah tahu ID, langsung buka berkas terkait di `docs/vault/units/`. Lihat [format indeks dan Unit](skills/sdd-lifecycle/references/vault-templates.md). Contoh berikut membaca Unit pertama pada proyek contoh dari checkout toolkit.

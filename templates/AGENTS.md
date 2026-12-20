@@ -1,5 +1,7 @@
 # Project Agent Rules (Universal Multi-Agent Standard)
 
+- Keep the project-root `/docs/` local. Before creating vault files, ensure the root .gitignore excludes `/docs/` while preserving existing rules. Stage only intended paths. Before each commit inspect `git diff --cached --name-only -- docs/` and block the commit if any root docs are staged. Never force-add them. If `git ls-files -- docs/` lists tracked files, warn and obtain explicit approval before untracking. Preserve local files and existing history. Nested example fixtures remain in scope.
+
 - **Pipeline:** Follow `dhurva-sdd` execution lanes (`direct`, `assisted`, `guarded`: `Ground → Intent & PRD → Units & Design → Bolts → Release`).
 - **Scoped Context First (Token Efficiency):** For feature work under `docs/vault/changes/<feature>/`, read only `AGENTS.md` + that folder's `spec.md` and `tasks.md`; open root vault docs only when a shared contract or design token is touched.
 - **Living Vault Layout:**
