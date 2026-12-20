@@ -4,3 +4,5 @@ Thumbs.db
 .env
 .env.*
 __pycache__/
+# Local planning notes. Keep the runnable vault fixtures under examples/.
+/docs/

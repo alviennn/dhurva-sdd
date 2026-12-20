@@ -1,6 +1,8 @@
 # SDD Toolkit
 
-Toolkit CLI Python dengan installer PowerShell dan Bash. Gunakan aturan global SDD dan [kontrak proyek](docs/vault/INTENT.md). Periksa status persetujuan di [UNITS](docs/vault/UNITS.md) sebelum memulai Bolt. Untuk perubahan lokal, baca hanya spesifikasi dan tugas yang relevan.
+Toolkit CLI Python dengan installer PowerShell dan Bash. Gunakan aturan global SDD dan kontrak lokal `docs/vault/INTENT.md` bila tersedia. Periksa status persetujuan di indeks lokal sebelum memulai Bolt. Untuk perubahan lokal, baca hanya spesifikasi dan tugas yang relevan.
+
+Jaga seluruh `/docs/` di root toolkit tetap lokal. Jangan masukkan catatan diskusi ke commit atau push. Pilih jalur yang relevan secara eksplisit dan periksa isi staging sebelum commit. Fixture dalam `examples/*/docs/` tetap bagian dari pengujian.
 
 ## Urutan kerja
 

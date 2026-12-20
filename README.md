@@ -51,10 +51,10 @@
 
 ### Buka satu Unit
 
-Pada rencana baru, cari hasil yang dituju di [indeks Unit](docs/vault/UNITS.md). Jika sudah tahu ID, langsung buka [U-005](docs/vault/units/U-005.md) atau jalankan perintah berikut dari checkout.
+Pada rencana baru, cari hasil yang dituju di `docs/vault/UNITS.md` milik proyek. Jika sudah tahu ID, langsung buka berkas terkait di `docs/vault/units/`. Lihat [format indeks dan Unit](skills/sdd-lifecycle/references/vault-templates.md). Contoh berikut membaca Unit pertama pada proyek contoh dari checkout toolkit.
 
 ```sh
-python scripts/workflow.py unit . --unit 5
+python scripts/workflow.py unit examples/csv-export --unit 1
 python scripts/workflow.py inspect . --task "perubahan techstack" --require git --json
 ```
 
