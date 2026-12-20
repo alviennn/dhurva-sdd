@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "scripts/workflow.py"
@@ -56,10 +57,11 @@ class Inspection(Sandbox):
         self.put("src/components/Field.tsx", "export function Field() {}")
         self.put("src/page.tsx", "import {Field} from './components/Field'")
         before = list(self.root.rglob("*"))
-        env = next(iter(os.environ))
-        report = self.cli("inspect", "--env", env, "--require", "git")
+        env = "SDD_TEST_SECRET"
+        with patch.dict(os.environ, {env: "sentinel-value-for-privacy-test"}):
+            report = self.cli("inspect", "--env", env, "--require", "git")
+            self.assertNotIn(os.environ[env], json.dumps(report))
         self.assertEqual(report["status"], "READY")
-        self.assertNotIn(os.environ[env], json.dumps(report))
         self.assertIn("src/components/Field.tsx", report["evidence"]["patterns"])
         self.assertEqual(report["evidence"]["callers"]["src/components/Field.tsx"], ["src/page.tsx"])
         self.assertEqual(self.cli("inspect", "--optional", "missing-xyz")["status"], "WARNING")
