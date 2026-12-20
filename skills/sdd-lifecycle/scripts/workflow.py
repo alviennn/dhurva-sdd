@@ -405,6 +405,8 @@ def unit(root, a):
 
 
 ACTIONS = {"inspect": inspect, "bind": bind, "preview": preview, "sync": sync, "checkpoint": checkpoint, "resume": checkpoint, "delivery": delivery, "index": index, "remember": memory, "recall": memory, "promote": memory, "undo": memory, "parity": parity, "unit": unit}
+ACTIONS["map-features"] = lambda root, args: run_path(str(HERE / "map_features.py"))["run"](
+    root, args, result, inventory)
 
 
 def main():

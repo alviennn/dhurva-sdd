@@ -47,6 +47,16 @@
 
 ---
 
+## Migrasi tech stack
+
+Jalankan dari checkout atau gunakan jalur absolut ke `workflow.py` dalam skill terpasang. Gunakan dua direktori proyek terpisah.
+
+```sh
+python scripts/workflow.py map-features lama --target baru --json
+```
+
+Inventaris statis memasangkan dekorator rute Python, panggilan literal app/router/server JavaScript dan nama tes sederhana. Tinjau lokasi sumber, pasangan ambigu, fitur hilang dan tambahan. Rute dinamis, prefix router dan framework lain perlu diperiksa manual. Nama cocok belum membuktikan perilaku setara.
+
 ## Mulai Cepat
 
 Bootstrap proyek menambahkan `/docs/` ke `.gitignore` dan menjaga aturan sebelumnya. Dokumen diskusi tetap lokal. Jika muncul `TRACKED_DOCS`, Git sudah melacak sebagian file. Installer mempertahankan indeks Git. Agent harus mengecualikan direktori itu saat commit dan meminta persetujuan sebelum melepas pelacakan. Aturan ini hanya berlaku di root proyek. Contoh di `examples/*/docs/` tetap bisa diuji.
