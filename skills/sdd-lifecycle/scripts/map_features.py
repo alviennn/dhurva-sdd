@@ -27,6 +27,8 @@ def python_features(text):
                     path = ast.literal_eval(dec.args[0])
                     methods = [verb] if verb != "route" else ["get"]
                     for kw in dec.keywords:
+                        if kw.arg is None:
+                            raise ValueError("dynamic options")
                         if kw.arg == "methods":
                             methods = ast.literal_eval(kw.value)
                     if (not isinstance(path, str) or not path.startswith("/") or

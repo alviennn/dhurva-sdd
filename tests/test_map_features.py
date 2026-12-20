@@ -40,3 +40,11 @@ const s = "app.post('/missing', f)";
         dest = self.root.parent / "other"
         dest.mkdir()
         self.assertEqual(self.cli("map-features", "--target", str(dest))["status"], "WARNING")
+
+    def test_dynamic_options(self):
+        self.put("routes.py", "@app.route('/private', **options)\ndef save(): pass")
+        dest = self.root.parent / "new"
+        dest.mkdir()
+        ev = self.cli("map-features", "--target", str(dest))["evidence"]
+        self.assertNotIn("GET /private", ev["features"])
+        self.assertIn("legacy/routes.py:1", ev["UNVERIFIED"])
