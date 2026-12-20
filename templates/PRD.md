@@ -1,44 +1,58 @@
-# PRD: `<Product / Feature Name>`
+---
+title: "<nama produk> — PRD"
+version: "<revisi>"
+date: "<YYYY-MM-DD>"
+classification: Internal
+mode: forward
+maturity: draft
+source: "<brief atau bukti sistem lama>"
+---
 
-- **Owner:** `<role>` | **Status:** `Draft → Gate 1 → Gate 2 → Shipped` | **Tracks:** `[ ] Web [ ] Mobile [ ] ML/AI` | **Rev:** `v1 (YYYY-MM-DD)`
-- **Vault Links:** `docs/vault/INTENT.md` · `docs/vault/UNITS.md` · `docs/vault/changes/<feature>/{spec,tasks}.md`
+# <Nama produk> — PRD
 
-> **Rules:** Build `P0 → P1 → P2`. Never build **Non-Goals**. Halt and ask on any blocking **Open Question**. Canonical `AC-XX` checks live in `INTENT.md` (or scoped `spec.md`).
+Pemilik <peran> · Platform <cakupan> · Persetujuan <revisi, tanggal, pemberi keputusan>
 
-## 1. Problem, Evidence & Personas
-- **Problem (1–2 sentences):** `<who, when, cost>`
-- **Evidence / Trigger:** `<data, feedback, or business reason why now>`
-- **Personas:** **Primary:** `<role & job>` | **Secondary:** `<role, if any>`
-
-## 2. Success Metrics & Guardrails
-| Type | Metric | Baseline | Target | How Measured |
+## 1. Latar Belakang & Tujuan
+### 1.1 Latar Belakang
+<Siapa yang mengalami masalah, dalam kondisi apa, dampak dan sumber bukti.>
+### 1.2 Tujuan
+| Sasaran | Baseline | Target | Cara ukur | Sumber |
 | --- | --- | --- | --- | --- |
-| KPI | `<primary metric>` | `<current>` | `<target>` | `<check / query>` |
-| Guardrail | `<must-not-regress metric>` | `<baseline>` | `<bound>` | `<automated check>` |
+| <hasil pengguna> | UNVERIFIED | <ambang> | <pengukuran> | <rujukan> |
 
-## 3. Scope, Explicit Non-Goals & Phasing
-- **In-Scope (Phase 1 / MVP):** `<bullets>`
-- **Explicit Non-Goals (Do Not Build):** `<scope-creep firewall>`
-- **Fast-Follow (Phase 2+):** `<deferred items>`
+## 2. Aktor
+| Aktor | Tanggung jawab dan batas akses | Sumber |
+| --- | --- | --- |
+| <peran> | <aksi yang boleh dan tidak boleh dilakukan> | <rujukan> |
 
-## 4. Core User Journeys & Recovery Flows
-1. **Happy Path:** `<entry → action → observable result>`
-2. **Error / Recovery:** `<conflict / invalid / offline / unauthorized → feedback → recovery>` *(link `DESIGN.md` Screen IDs if UI)*
+## 3. Kebutuhan Fungsional
+### 3.1 <Modul>
+| ID | Prioritas | Perilaku dan aturan bisnis | Alur | Kriteria | Sumber |
+| --- | --- | --- | --- | --- | --- |
+| REQ-01 | P0 | <pemicu dan hasil> | UJ-1 | AC-01 | <keputusan atau bukti> |
 
-## 5. Functional Requirements (`REQ-XX` → `AC-XX`)
-| ID | Priority | Requirement (What, not how) | Linked AC | Verification |
-| --- | --- | --- | --- | --- |
-| REQ-01 | `P0` | `<observable capability>` | `AC-01` | `<test / browser / eval>` |
-| REQ-02 | `P0` | `<recovery or compatibility rule>` | `AC-02` | `<automated check>` |
+### Non-Goals
+<Di luar rilis ini dan alasan.>
 
-## 6. Non-Functional Guardrails (Invariants)
-- **Perf / Security / A11y / Compatibility:** `<latency, auth/RLS, WCAG, backwards-compat invariants>`
+## 4. User Journey
+### UJ-1 — <tujuan aktor>
+- Aktor, kondisi awal dan pemicu <...>
+- Langkah pengguna → respons sistem → perubahan data <...>
+- Gagal, pembatalan, pemulihan dan kondisi akhir <...>
+- Rujukan REQ-01 → AC-01 di INTENT.md
 
-## 7. Risks, Dependencies & Open Questions
-- **Dependencies / Risks:** `<item → mitigation>`
-- [ ] **Q1:** `<unresolved blocker — halt until answered>`
-
-## 8. Decision Log
-| Date | Decision | Rejected Alternatives | Rationale |
+## 5. Kebutuhan Non-Fungsional
+| Aspek | Batas yang disepakati | Verifikasi | Sumber |
 | --- | --- | --- | --- |
-| YYYY-MM-DD | `<choice>` | `<option B>` | `<concrete trade-off>` |
+| Performa | <beban dan ambang> | <uji> | <bukti> |
+| Keamanan | <akses dan data> | <uji izin dan penolakan> | <bukti> |
+| Ketersediaan | <target dan pemulihan> | <simulasi> | <bukti> |
+| Kepatuhan dan batas lain | <aturan relevan> | <pemeriksaan> | <versi> |
+
+## 6. Open Items
+| ID | Pertanyaan atau keputusan | Prioritas | Asal | Pemilik | Status dan dampak |
+| --- | --- | --- | --- | --- | --- |
+| OQ-FL-1 | <ketidakpastian> | P1 | UJ-1 | <peran> | <terbuka atau keputusan D-001> |
+
+### Riwayat keputusan
+- D-001 · <tanggal, alasan, pemberi persetujuan, revisi dan AC terdampak>.

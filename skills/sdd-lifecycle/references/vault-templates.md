@@ -1,5 +1,19 @@
 # Living Vault Templates (Keep Lean — Tables & Bullets Only)
 
+Adapted from [Mega-SDD planning](https://github.com/FarhanRiuzaki/Mega-SDD/tree/main/plugins/mega-sdd/skills/plan) and [team PRD](https://github.com/FarhanRiuzaki/Mega-SDD/blob/main/plugins/mega-sdd/skills/emit-prd/references/prd-template.md). Retain the toolkit's validator-compatible Bolt tables and IDs. Write in the team's language. Replace placeholders and remove examples before approval.
+
+For every applicable document, record its revision, source, owner and approval state. Cite a stable section or file and symbol for each important claim. Link rather than duplicate shared decisions. Mark missing evidence UNVERIFIED. A resolved question keeps its original ID, origin, decision, date and impact. Use interactive buttons for unresolved decisions.
+
+| Artifact | Required handoff |
+| --- | --- |
+| CODEBASE | Observed entry point → consumer → schema → baseline. Link evidence from claims. |
+| PRD and INTENT | REQ → UJ → measurable AC. Keep canonical acceptance checks in INTENT. |
+| context and AGENTS | F-U / F-S → data and constraints → D / OQ. Preserve locked rules and source references. |
+| DESIGN | Cite the affected flow and AC for each screen, state and recovery check. Use the [design outline](ui-design-system.md). |
+| MODEL_SPEC | Map each requirement to its dataset revision, baseline, threshold, evaluation command and rollback. Use [ML guidance](ml-ai.md). |
+| Unit and Bolt | Cite source, dependency and changed interface. Keep claims, anchors, hard rules, steps and acceptance evidence local to that Unit. |
+| RELEASE | Link verified Units, remaining risks, owner, rollback trigger, approval, smoke checks and outcome. |
+
 Use these compact skeletons when creating files in `docs/vault/` and root `AGENTS.md`. Never pad with prose.
 
 > **Scoped Context First (Token Efficiency):** For discrete features or changes, prefer creating **`docs/vault/changes/<feature>/spec.md`** and **`docs/vault/changes/<feature>/tasks.md`**. Load only `AGENTS.md` plus that feature's `spec.md` and `tasks.md` during active sessions—do not load unrelated repo-wide vault docs unless a shared contract or design token is touched.
@@ -9,6 +23,7 @@ Use these compact skeletons when creating files in `docs/vault/` and root `AGENT
 ## `docs/vault/changes/<feature>/spec.md` (Scoped Feature Spec)
 ```markdown
 # Change Spec: `<feature-name>`
+- **Source:** <brief or PRD section> · **Decision:** <D-ID or pending OQ-ID> · **Revision:** <version>
 - **Lane:** `assisted / guarded` | **Tracks:** `[ ] Web [ ] Mobile [ ] ML/AI` | **Status:** `Draft / Approved / Done`
 - **Problem & Outcome (1–2 lines):** `<what changes for the user>`
 - **In-Scope:** `<bullets>` | **Non-Goals:** `<bullets>`
@@ -28,7 +43,8 @@ Use these compact skeletons when creating files in `docs/vault/` and root `AGENT
 
 | Bolt | Criteria | Description | Files | Status | Verification Evidence |
 | --- | --- | --- | --- | --- | --- |
-| B1.1 | AC-01 | `<tight slice>` | `<path/a>` | `todo / in-progress / done` | `<PASS: command → observed result>` |
+| B1.1 | AC-01 | <primary flow> | <path/a> | todo | pending |
+| B1.2 | AC-02 | <recovery> | <path/b> | todo | pending |
 ```
 
 ---
@@ -36,6 +52,7 @@ Use these compact skeletons when creating files in `docs/vault/` and root `AGENT
 ## `docs/vault/CODEBASE.md` (Stage 0 — Brownfield Binding Gate)
 ```markdown
 # Codebase Grounding (Binding Gate)
+- **Source:** <revision, paths, entry point, caller and test> · **Open items:** <OQ-ID, severity, owner>
 - **Updated:** YYYY-MM-DD | **Branch/Commit:** `<ref>`
 - **Stack & Versions:** `<framework, language, runtime, DB, key libs>`
 - **Commands:** Build `<cmd>` | Test `<cmd>` | Lint `<cmd>` | Typecheck `<cmd>`
@@ -57,50 +74,100 @@ Use these compact skeletons when creating files in `docs/vault/` and root `AGENT
 ## `docs/vault/PRD.md` (Stage 1 — Product Requirements Document)
 Use for new products, major features, or multi-module work (standalone copy also available at `templates/PRD.md` in the toolkit repo). Skip on Escape Hatch fixes. Keep requirements linked to canonical `AC-XX` IDs in `INTENT.md` without duplicating prose.
 ```markdown
-# PRD: `<Product / Feature Name>`
-- **Owner:** `<role>` | **Status:** `Draft → Gate 1 Approved → Gate 2 Planned → Shipped`
-- **Tracks:** `[ ] Web  [ ] Mobile  [ ] ML/AI` | **Revision:** `v1 (YYYY-MM-DD)`
+---
+title: "<nama produk> — PRD"
+version: "<revisi>"
+date: "<YYYY-MM-DD>"
+classification: Internal
+mode: forward
+maturity: draft
+source: "<brief atau bukti sistem lama>"
+---
 
-## 1. Problem, Evidence & Personas
-- **Problem:** `<1-2 sentences: who, when, cost>`
-- **Evidence / Why Now:** `<data, user feedback, or trigger>`
-- **Personas:** `<primary + secondary actors>`
+# <Nama produk> — PRD
 
-## 2. Success Metrics & Guardrails
-| Type | Metric | Baseline | Target | Measurement |
+Pemilik <peran> · Platform <cakupan> · Persetujuan <revisi, tanggal, pemberi keputusan>
+
+## 1. Latar Belakang & Tujuan
+### 1.1 Latar Belakang
+<Siapa yang mengalami masalah, dalam kondisi apa, dampak dan sumber bukti.>
+### 1.2 Tujuan
+| Sasaran | Baseline | Target | Cara ukur | Sumber |
 | --- | --- | --- | --- | --- |
+| <hasil pengguna> | UNVERIFIED | <ambang> | <pengukuran> | <rujukan> |
 
-## 3. Scope, Explicit Non-Goals & Phasing
-- **In-Scope (MVP):** `<bullets>`
-- **Explicit Non-Goals (Do Not Build):** `<scope-creep firewall>`
-- **Fast-Follow (Phase 2+):** `<deferred items>`
+## 2. Aktor
+| Aktor | Tanggung jawab dan batas akses | Sumber |
+| --- | --- | --- |
+| <peran> | <aksi yang boleh dan tidak boleh dilakukan> | <rujukan> |
 
-## 4. Core User Journeys & Recovery Flows
-1. **Happy Path:** `<entry → action → observable result>`
-2. **Error / Recovery:** `<failure/conflict → feedback → recovery>`
+## 3. Kebutuhan Fungsional
+### 3.1 <Modul>
+| ID | Prioritas | Perilaku dan aturan bisnis | Alur | Kriteria | Sumber |
+| --- | --- | --- | --- | --- | --- |
+| REQ-01 | P0 | <pemicu dan hasil> | UJ-1 | AC-01 | <keputusan atau bukti> |
 
-## 5. Functional Requirements (`REQ-XX` → `AC-XX`)
-| ID | Priority | Requirement | Linked AC (`INTENT.md`) | Verification |
-| --- | --- | --- | --- | --- |
-| REQ-01 | `P0` | `<observable capability>` | `AC-01` | `<test / browser / eval>` |
+### Non-Goals
+<Di luar rilis ini dan alasan.>
 
-## 6. Non-Functional Requirements & Guardrails
-- **Perf / Security / A11y / Compatibility:** `<hard constraints & invariants>`
+## 4. User Journey
+### UJ-1 — <tujuan aktor>
+- Aktor, kondisi awal dan pemicu <...>
+- Langkah pengguna → respons sistem → perubahan data <...>
+- Gagal, pembatalan, pemulihan dan kondisi akhir <...>
+- Rujukan REQ-01 → AC-01 di INTENT.md
 
-## 7. Dependencies, Risks & Open Questions
-- **Risks / Dependencies:** `<item → mitigation>`
-- [ ] **Q1:** `<unresolved blocker — pause & ask, do not guess>`
-
-## 8. Product Decision Log
-| Date | Decision | Rejected Alternatives | Rationale |
+## 5. Kebutuhan Non-Fungsional
+| Aspek | Batas yang disepakati | Verifikasi | Sumber |
 | --- | --- | --- | --- |
+| Performa | <beban dan ambang> | <uji> | <bukti> |
+| Keamanan | <akses dan data> | <uji izin dan penolakan> | <bukti> |
+| Ketersediaan | <target dan pemulihan> | <simulasi> | <bukti> |
+| Kepatuhan dan batas lain | <aturan relevan> | <pemeriksaan> | <versi> |
+
+## 6. Open Items
+| ID | Pertanyaan atau keputusan | Prioritas | Asal | Pemilik | Status dan dampak |
+| --- | --- | --- | --- | --- | --- |
+| OQ-FL-1 | <ketidakpastian> | P1 | UJ-1 | <peran> | <terbuka atau keputusan D-001> |
+
+### Riwayat keputusan
+- D-001 · <tanggal, alasan, pemberi persetujuan, revisi dan AC terdampak>.
 ```
 
+## `docs/vault/context.md` (shared references for guarded work)
+```markdown
 ---
+type: context
+vault_version: "<revision>"
+project_shape: "<web, mobile, api, ML or mixed>"
+implementation_mode: "<greenfield, existing or migration>"
+prd_status: "<approved revision>"
+---
+# <Product> — Context
+## Overview
+<Actors, problem and measurable outcome. Cite the PRD section.>
+## Flows
+### F-U-001
+<UJ-1, actor, preconditions, ordered transitions, failure, recovery and outcome.>
+### F-S-001
+<Background trigger, ownership, effects, retry and cancellation if applicable.>
+## Data model
+<Entities, relationships, constraints, verified schema or DBML when applicable.>
+## Constraints
+<Technical, business, nonfunctional and visual limits with evidence.>
+## Decisions
+### D-001
+<Choice, alternatives, reason, consequences, approval and source.>
+## Open Questions
+- [ ] OQ-FL-1 [P1] [business] [origin: F-U-001] <owner and question>
+```
+
+For a short brief, capture the original request, decisions, product, users, problem, goals, scope, exclusions, constraints, implementation mode and unknowns. For a reverse PRD cite observed behavior and mark maturity draft until reviewed. When regenerating, retain resolved questions and approvals. Read only the referenced sections. Keep durable invariants in AGENTS.md and reference them from each relevant Unit.
 
 ## `docs/vault/INTENT.md` (Stage 1 — Lean Binding Contract & `AC-XX` Gate)
 ```markdown
 # Project Intent
+- **PRD source:** <revision and REQ IDs> · **Flow:** <UJ ID> · **Decision references:** <D-ID>
 - **Tracks:** `[ ] Web  [ ] Mobile  [ ] ML/AI`
 - **Goal & Business KPI:** `<1-2 lines>`
 - **Target Users:** `<roles/personas>`
@@ -141,17 +208,56 @@ Use for new products, major features, or multi-module work (standalone copy also
 Keep the numeric heading unpadded. Put the next independent outcome in U-002.md. Keep the action, path and verification specific. Update status in the index when the Unit changes state. Read only the selected file and necessary shared contracts.
 
 ```markdown
-## Unit 1: `<Unit Name>`
-- **Files:** `<path/a, path/b, dir/>` *(used by `validate-vault.py --diff` for drift detection & incremental sync)*
-- **Scope & Interfaces:** `<API/UI/Data contract>`
-- **Dependencies / Risks:** `<list>`
-- **Acceptance Criteria:** `<checkable list>`
+---
+id: U-001
+title: "<kata kerja dan hasil terukur>"
+context_source: "context.md#F-U-001"
+prd_source: "PRD.md#REQ-01"
+task_type: build
+grounding_confidence: unverified
+module: "<modul>"
+depends_on: []
+target_files: ["src/example.py"]
+existing_interfaces: []
+acceptance_test: "<perintah uji yang dikonfirmasi>"
+binding_refs: []
+---
 
-| Bolt | Criteria | Description | Track | Status | Verification Evidence |
-| --- | --- | --- | --- | --- | --- |
-| B1.1 | AC-01 | `<tight slice>` | Web | todo | pending |
+## Unit 1: <Hasil terukur>
 
-## Resume an Incomplete Bolt
+### Goal
+<Perubahan yang dialami aktor dalam F-U-001.>
+
+### Context
+- **Files:** `src/example.py`
+- <Kontrak yang dipakai, prasyarat dan risiko utama.>
+
+### Claims
+| Klaim | Bukti | Status |
+| --- | --- | --- |
+| <perilaku awal> | <lokasi atau tes> | UNVERIFIED |
+
+### Anchors
+- <jalur, simbol atau kontrak dan revisi terakhir yang diperiksa>
+
+### Hard rules
+- <Invarian yang harus tetap benar dan cara mengujinya.>
+
+### Implementation steps
+1. Reproduksi kondisi awal dan tulis tes untuk AC-01.
+2. Terapkan perubahan terbatas pada target, lalu uji alur utama dan pemulihan.
+
+### Acceptance criteria
+- AC-01 · <kondisi awal → aksi → hasil yang dapat diamati>
+
+| Bolt | Criteria | Description | Status | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| B1.1 | AC-01 | <satu perubahan teruji> | todo | pending |
+
+### Out of scope
+- <batas perubahan dan dependensi yang tidak boleh disentuh>
+
+### Resume an Incomplete Bolt
 - **Bolt / revision / local edits:** `<current state>`
 - **Last check and open issue:** `<result, missing prerequisite or decision>`
 - **Next action:** `<one reproducible step>`
@@ -176,6 +282,8 @@ Keep the numeric heading unpadded. Put the next independent outcome in U-002.md.
 ## `docs/vault/RELEASE.md` (Stage 4)
 ```markdown
 # Production Release Sign-Off
+- **Source:** <revision, Units and AC evidence> · **Approval:** <Gate 3 decision, approver, timestamp>
+- **Residual risks:** <open item, mitigation, owner, review date>
 - **Version / Tag:** `<vX.Y.Z>` | **Date:** YYYY-MM-DD | **Tracks:** `<Web/Mobile/ML>`
 - **Pre-Flight Checks:** Build `[ ]` | Tests `[ ]` | Security `[ ]` | Env/Secrets `[ ]` | Rollback `[ ]`
 - **Rollout:** `<order, health signal, rollback trigger, responsible person>`
