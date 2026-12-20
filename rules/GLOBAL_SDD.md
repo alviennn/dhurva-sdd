@@ -59,6 +59,7 @@ Select the starting stage from the workspace when running `assisted` or `guarded
 - **Gate 1:** Wait for explicit user approval of `PRD.md` and `INTENT.md` before Stage 2.
 
 ### Stage 2: Units, Specs & Design System
+For new plans, keep `docs/vault/UNITS.md` as a short linked index. Store the details below in one file per Unit (`docs/vault/units/U-001.md`). Read only the selected Unit and required references. Retain legacy single-file plans until migration is requested.
 - Select applicable criteria from the skill’s `references/standards.md`. Link each consequential requirement to a source/version, acceptance criterion, and verification procedure.
 - **Human-facing UI:** Follow the installed lifecycle skill's `references/ui-design-system.md` and `references/ui-screens.md` for the affected scope. At Gate 2, review the user flow, system decisions, screen layouts, and recovery states. During each UI Bolt, compare the implementation with the approved design and exercise its interactions. API-only work uses the API contract.
 - **Skills:** `sdd-lifecycle` (matching track: `web.md` / `mobile.md` / `ml-ai.md`), `writing-plans`, `codebase-design`, `domain-modeling`, `writing-for-agents` (+ `migration`, `supabase-postgres-best-practices` for DB/Postgres; + `design-taste-frontend`, `frontend-design`, `vercel-composition-patterns`, `antislop*`, `figma-*` for UI/React projects; + `site-architecture`, `copywriting`, `cro`, `onboarding` for marketing/conversion scope)

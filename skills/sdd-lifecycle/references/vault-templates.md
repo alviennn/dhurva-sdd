@@ -127,9 +127,20 @@ Use for new products, major features, or multi-module work (standalone copy also
 
 ## `docs/vault/UNITS.md` (Stage 2 & 3 Living Tracker)
 ```markdown
-# Units & Bolts Breakdown
+# Unit index
+<!-- sdd:units-v1 -->
 - **Plan approval:** `<revision, approver, date, approved artifacts>`
 
+| Unit | Outcome | Depends on | Status |
+| --- | --- | --- | --- |
+| [U-001](units/U-001.md) | First observable flow | None | todo |
+```
+
+## `docs/vault/units/U-001.md` (repeat with stable IDs)
+
+Keep the numeric heading unpadded. Put the next independent outcome in U-002.md. Keep the action, path and verification specific. Update status in the index when the Unit changes state. Read only the selected file and necessary shared contracts.
+
+```markdown
 ## Unit 1: `<Unit Name>`
 - **Files:** `<path/a, path/b, dir/>` *(used by `validate-vault.py --diff` for drift detection & incremental sync)*
 - **Scope & Interfaces:** `<API/UI/Data contract>`
@@ -138,7 +149,7 @@ Use for new products, major features, or multi-module work (standalone copy also
 
 | Bolt | Criteria | Description | Track | Status | Verification Evidence |
 | --- | --- | --- | --- | --- | --- |
-| B1.1 | AC-01 | `<tight slice>` | Web/Mobile/ML | `todo / in-progress / done` | `<on success: PASS: command or artifact and observed result>` |
+| B1.1 | AC-01 | `<tight slice>` | Web | todo | pending |
 
 ## Resume an Incomplete Bolt
 - **Bolt / revision / local edits:** `<current state>`

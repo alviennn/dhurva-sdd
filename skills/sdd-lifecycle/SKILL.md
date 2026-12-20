@@ -81,9 +81,9 @@ Choose the entry point from the actual workspace. A repository containing only a
 
 ### Stage 2: Units, Specs & Design System
 1. Read the matching domain track reference (`web.md`, `mobile.md`, and/or `ml-ai.md`).
-2. Decompose `INTENT.md` into independently verifiable **Units** and ordered **Bolts** in `docs/vault/UNITS.md` (interfaces, schemas, dependencies, risks, edge cases, acceptance criteria).
+2. Derive independently testable outcomes from the approved flows. Write a short `docs/vault/UNITS.md` index in dependency order and one focused `docs/vault/units/U-001.md` per Unit using references/vault-templates.md. Keep contracts, paths, risks, AC IDs, ordered Bolts and evidence in the owning file only. Preserve stable IDs and link dependencies. Avoid repeating the PRD.
 3. Produce track-specific specs:
-   - **API-only:** Keep request/response, errors, compatibility, and consumer checks in `UNITS.md`.
+   - **API-only:** Keep request/response, errors, compatibility and consumer checks in the owning Unit.
    - **Human-facing UI:** `DESIGN.md` (WCAG AA palette, typography, spacing/grid/radius/z-index units, component states `default/hover/focus/disabled/empty/loading/error`, responsive/safe-area rules) + Figma Variables/Screens 1:1 when Figma is used.
    - **ML / AI:** Data Contract, Baseline & Offline Eval Spec (golden dataset, metrics, latency/cost budget, hallucination/safety guardrails) inside `docs/vault/MODEL_SPEC.md`.
 4. Lock project conventions and **Confirmed Decisions & Do-Not-Repeat Rules** in root **`AGENTS.md`** (universal across all agents; add thin shims from [multi-agent.md](./references/multi-agent.md) if using Claude Code, Cursor, or Copilot).
@@ -92,7 +92,7 @@ Choose the entry point from the actual workspace. A repository containing only a
 Record the approved revision for each gate. For a changed AC, log the delta and approval, reopen impacted Bolts, and replace superseded evidence after rerunning checks.
 
 ### Stage 3: Bolts (Iterative Build, Verify, Review & Living Vault Sync)
-For each Bolt in `docs/vault/UNITS.md`:
+Choose the next unblocked Unit from the index. When the ID is known, open only its file or run `python scripts/workflow.py unit . --unit 4` using the installed skill script. Read specific referenced contracts only as needed. Never load every Unit into agent context. Existing monolithic plans remain supported. For each Bolt in the selected Unit:
 1. **Build 1:1** against the locked specs (`tdd`, `executing-plans`, `lean-build`). For implementation, invoke `ponytail` to choose the smallest change that meets every approved acceptance criterion.
 2. **Pause & Align** using multiple-choice options (`(Recommended)` first) on any uncovered trade-off, edge case, or scope change.
 3. **Verify with fresh evidence** in the current turn (`verification-before-completion`):
@@ -136,7 +136,8 @@ project-root/
     ├── CODEBASE.md              # Stage 0: Brownfield grounding (binding gate)
     ├── PRD.md                   # Stage 1: Product requirements, personas, journeys, REQ-XX, decision log
     ├── INTENT.md                # Stage 1: Lean binding contract, non-goals, canonical AC-XX
-    ├── UNITS.md                 # Stage 2 & 3: Units, interfaces, ordered Bolts, status
+    ├── UNITS.md                 # Index of links, prerequisites and status
+    ├── units/U-001.md           # One deliverable, its Bolts and evidence
     ├── MODEL_SPEC.md            # Stage 2 (ML/AI): Data, eval harness, guardrails
     └── RELEASE.md               # Stage 4: Launch checklist, rollback, ops sign-off
 ```
