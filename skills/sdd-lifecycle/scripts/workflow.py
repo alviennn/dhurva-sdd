@@ -62,7 +62,8 @@ def inspect(root, a):
     manifests = [p for p in files if Path(p).name in MANIFEST]
     sources = [p for p in files if Path(p).suffix in SOURCE]
     issues, warnings = [], []
-    if re.search(r"\b(legacy rebuild|rewrite|bangun ulang|migrasi platform)\b", a.task, re.I):
+    migration = r"\b(legacy rebuild|rewrite|bangun ulang|migrasi platform|(?:migrasi|migrate)\b[^\n]{0,80}\b(?:ke|to)|(?:perubahan|ganti|ubah|switch|change|migrasi|revamp)\s+(?:tech\s*)?stack)\b"
+    if re.search(migration, a.task, re.I):
         kind = "migration"
         if not sources:
             issues.append("Identify legacy source and contracts")

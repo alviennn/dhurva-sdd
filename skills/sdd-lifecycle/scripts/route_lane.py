@@ -8,6 +8,11 @@ from pathlib import Path, PureWindowsPath
 
 
 HIGH_RISK_TERMS = (
+    "migrasi",
+    "perubahan techstack",
+    "ganti techstack",
+    "switch tech stack",
+    "legacy rebuild",
     "migration",
     "migrate",
     "schema",

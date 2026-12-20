@@ -42,6 +42,10 @@ class Inspection(Sandbox):
                 self.put(path, "{}")
             self.assertEqual(self.cli("inspect")["evidence"]["kind"], kind)
         self.assertEqual(self.cli("inspect", "--task", "legacy rebuild")["evidence"]["kind"], "migration")
+        for task in ("revamp perubahan techstack", "migrasi Laravel ke Next.js", "switch tech stack"):
+            report = self.cli("inspect", "--task", task)["evidence"]
+            self.assertEqual((report["kind"], report["lane"]), ("migration", "guarded"))
+        self.assertNotEqual(self.cli("inspect", "--task", "revamp UI")["evidence"]["kind"], "migration")
         self.assertEqual(self.cli("inspect", "--task", "skip spec auth", "--risk", "high")["evidence"]["lane"], "guarded")
 
     def test_ambiguous(self):
