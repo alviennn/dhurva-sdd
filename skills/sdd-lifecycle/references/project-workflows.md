@@ -1,5 +1,7 @@
 # Working on new and existing projects
 
+Run `python scripts/workflow.py inspect . --task "..." --json` from the toolkit, or use the absolute installed skill script with the consumer project as target. Pass actual paths with repeated --file. Add --require TOOL, --optional TOOL, --env NAME and --skill SIBLING_DIRECTORY for relevant checks. No command from the project runs. Confirm candidates against their callers and tests. Record reuse, extension or a new implementation with a reason. Missing evidence stays UNVERIFIED. Keep high-risk work guarded. Inspect a shared root and the affected package separately for mixed projects.
+
 Use this guide at intake, when a Bolt crosses a system boundary, or when resuming interrupted work. Put evidence in the existing Living Vault documents. Select checks from the actual scope of the change.
 
 ## Choose the starting point
