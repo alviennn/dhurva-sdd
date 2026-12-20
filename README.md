@@ -53,6 +53,8 @@ Bootstrap proyek menambahkan `/docs/` ke `.gitignore` dan menjaga aturan sebelum
 
 ### Buka satu Unit
 
+Gunakan [PRD enam bagian](templates/PRD.md) untuk review tim. [Panduan dokumen](skills/sdd-lifecycle/references/vault-templates.md) mengadaptasi struktur Mega-SDD. Hubungkan kebutuhan ke alur di `context.md`, kriteria di `INTENT.md` dan satu Unit pelaksana. Setiap Unit menyebutkan sumber, file target, klaim, dependensi, aturan dan bukti pengujian.
+
 Pada rencana baru, cari hasil yang dituju di `docs/vault/UNITS.md` milik proyek. Jika sudah tahu ID, langsung buka berkas terkait di `docs/vault/units/`. Lihat [format indeks dan Unit](skills/sdd-lifecycle/references/vault-templates.md). Contoh berikut membaca Unit pertama pada proyek contoh dari checkout toolkit.
 
 ```sh

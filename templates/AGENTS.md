@@ -5,6 +5,7 @@
 - **Pipeline:** Follow `dhurva-sdd` execution lanes (`direct`, `assisted`, `guarded`: `Ground → Intent & PRD → Units & Design → Bolts → Release`).
 - **Scoped Context First (Token Efficiency):** For feature work under `docs/vault/changes/<feature>/`, read only `AGENTS.md` + that folder's `spec.md` and `tasks.md`; open root vault docs only when a shared contract or design token is touched.
 - **Living Vault Layout:**
+  - `docs/vault/context.md` — Shared flows, data model, constraints, decisions and open items. Load only anchors referenced by the active Unit.
   - `docs/vault/changes/<feature>/{spec,tasks}.md` — Active per-feature scoped spec & Bolt tracker
   - `docs/vault/CODEBASE.md` — Brownfield grounding & baseline (binding gate)
   - `docs/vault/PRD.md` & `docs/vault/INTENT.md` — Product requirements & canonical `AC-XX` contract
