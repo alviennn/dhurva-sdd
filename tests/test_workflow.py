@@ -57,6 +57,7 @@ class Inspection(Sandbox):
         self.assertEqual(report["status"], "READY")
         self.assertNotIn(os.environ[env], json.dumps(report))
         self.assertIn("src/components/Field.tsx", report["evidence"]["patterns"])
+        self.assertEqual(report["evidence"]["callers"]["src/components/Field.tsx"], ["src/page.tsx"])
         self.assertEqual(self.cli("inspect", "--optional", "missing-xyz")["status"], "WARNING")
         self.assertEqual(self.cli("inspect", "--require", "missing-xyz", code=1)["status"], "BLOCKED")
         self.assertEqual(before, list(self.root.rglob("*")))

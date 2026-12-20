@@ -84,6 +84,16 @@ def inspect(root, a):
         lane = "guarded"
     patterns = [p for p in sources if set(Path(p).parts) & {
         "components", "routes", "api", "models", "services", "layouts", "tests", "auth"}]
+    callers = {}
+    candidates = patterns[:15]
+    for source in sources[:250] if candidates else []:
+        with (root / source).open("rb") as stream:
+            lines = stream.read(65536).decode("utf8", errors="ignore").splitlines()
+        imports = "\n".join(line for line in lines if re.search(r"\b(import|require|from|include)\b", line))
+        for target in candidates:
+            stem = Path(target).stem
+            if source != target and re.search(r"(?<!\w)" + re.escape(stem) + r"(?!\w)", imports):
+                callers.setdefault(target, []).append(source)
     checks = {}
     for labels, required in ((a.require, True), (a.optional, False)):
         for label in labels:
@@ -103,7 +113,8 @@ def inspect(root, a):
     stage = "Intent" if kind == "greenfield" else "Ground"
     ev = dict(kind=kind, stage=stage, lane=lane, reasons=decision["reasons"], manifests=manifests,
               sources=sources[:10], patterns=patterns[:15], tools=checks,
-              reuse="Review local candidates and callers before extending" if patterns else "UNVERIFIED")
+              callers=callers, reuse="Prefer reuse where current imports match. Verify caller contracts first."
+              if callers else "UNVERIFIED")
     return result(ev, "Resolve issues and repeat inspect" if issues else
                   stage + ": verify scope, contracts and prerequisites for " + lane, issues, warnings)
 
@@ -243,6 +254,14 @@ def snapshot(root, files):
     return {f: digest(local(root, f)) if local(root, f).is_file() else None for f in files}
 
 
+def unit_files(root, folder, change, unit):
+    plan = folder / ("tasks.md" if change else "UNITS.md")
+    text = local(root, plan.relative_to(root).as_posix()).read_text(encoding="utf-8-sig")
+    patterns = VAULT["parse_unit_file_map"](text).get(unit, [])
+    return sorted(name for name in inventory(root) if not VAULT["is_vault_meta"](name)
+                  and any(VAULT["matches_pattern"](name, pat) for pat in patterns))
+
+
 def checkpoint(root, a):
     folder = vault_dir(root, a)
     path = folder / "checkpoint.json"
@@ -253,10 +272,11 @@ def checkpoint(root, a):
         if not all((a.unit, a.bolt, a.next, a.revision, a.proof, a.file)):
             raise ValueError("missing checkpoint metadata")
         names = ("spec.md", "tasks.md") if a.change else ("INTENT.md", "UNITS.md")
-        hashes = snapshot(root, a.file + [(folder / n).relative_to(root).as_posix() for n in names])
+        scope = unit_files(root, folder, a.change, a.unit)
+        hashes = snapshot(root, a.file + scope + [(folder / n).relative_to(root).as_posix() for n in names])
         if None in hashes.values():
             return result({}, "Check files and retry", ["Missing source or vault"])
-        data = dict(version=1, head=head, files=hashes, unit=a.unit, bolt=a.bolt, revision=a.revision,
+        data = dict(version=1, head=head, files=hashes, scope=scope, unit=a.unit, bolt=a.bolt, revision=a.revision,
                     proof=a.proof, blockers=a.blocker, next_step=a.next)
         atomic(path, data)
         return result(data, "Resume after checking the workspace")
@@ -267,12 +287,45 @@ def checkpoint(root, a):
     issues = list(data["blockers"])
     if (a.revision and a.revision != data["revision"]) or data["head"] != head:
         issues.append("Revision changed")
-    if snapshot(root, data["files"]) != data["files"]:
+    if (snapshot(root, data["files"]) != data["files"]
+            or unit_files(root, folder, a.change, data["unit"]) != data["scope"]):
         issues.append("Scoped files changed")
     return result(data, "Recheck scope and repeat verification" if issues else data["next_step"], issues)
 
 
-ACTIONS = {"inspect": inspect, "bind": bind, "preview": preview, "sync": sync, "checkpoint": checkpoint, "resume": checkpoint}
+def delivery(root, a):
+    folder = vault_dir(root, a)
+    intent = local(root, (folder / ("spec.md" if a.change else "INTENT.md")).relative_to(root).as_posix())
+    ids = re.findall(r"^\s*[-*]\s+(?:\[[ xX]\]\s+)?(AC-\d+)\b",
+                     intent.read_text(encoding="utf-8-sig"), re.M)
+    if not a.revision or not ids or len(set(ids)) != len(ids):
+        raise ValueError("missing revision or invalid intent")
+    report = read_object(local(root, a.report))
+    issues, evidence = [], {}
+    if set(report["results"]) - set(ids):
+        issues.append("Unknown criteria in report")
+    stale = report["revision"] != a.revision or report["intent"] != digest(intent)
+    for key in ids:
+        row = report["results"].get(key, {})
+        if not isinstance(row, dict):
+            raise ValueError("invalid evidence")
+        files = row.get("files")
+        proof = row.get("proof")
+        status = row.get("status", "UNVERIFIED")
+        if status != "PASS":
+            status = "FAIL" if status == "FAIL" else "UNVERIFIED"
+        elif (not isinstance(proof, str) or not VAULT["meaningful_evidence"](proof.strip())
+              or not isinstance(files, dict) or not files or not all(files.values())):
+            status = "UNVERIFIED"
+        elif stale or snapshot(root, files) != files:
+            status = "STALE"
+        evidence[key] = dict(status=status, proof=proof)
+        if status != "PASS":
+            issues.append(key + ": " + status)
+    return result(evidence, "Repeat missing or stale checks" if issues else "Review evidence before closure", issues)
+
+
+ACTIONS = {"inspect": inspect, "bind": bind, "preview": preview, "sync": sync, "checkpoint": checkpoint, "resume": checkpoint, "delivery": delivery}
 
 
 def main():
@@ -291,6 +344,7 @@ def main():
     for key in ("change", "unit", "bolt", "revision", "proof", "next", "base"):
         parser.add_argument("--" + key)
     parser.add_argument("--blocker", action="append", default=[])
+    parser.add_argument("--report")
     a = parser.parse_args()
     try:
         root = a.project.resolve(strict=True)
