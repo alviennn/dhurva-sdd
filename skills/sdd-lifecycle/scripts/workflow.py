@@ -108,7 +108,67 @@ def inspect(root, a):
                   stage + ": verify scope, contracts and prerequisites for " + lane, issues, warnings)
 
 
-ACTIONS = {"inspect": inspect}
+def definitions(path):
+    import ast
+    if path.suffix != ".py":
+        return None
+    try:
+        tree = ast.parse(path.read_bytes())
+    except (SyntaxError, ValueError, RecursionError):
+        return None
+    return {node.name: node.lineno for node in tree.body
+            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))}
+
+
+def bind(root, a):
+    hashes, issues, symbols = {}, [], {}
+    for name in a.new:
+        if os.path.lexists(local(root, name)):
+            issues.append("Already exists: " + name)
+    for name in a.file:
+        path = local(root, name)
+        if not path.is_file():
+            issues.append("Missing: " + name)
+        else:
+            hashes[name] = digest(path)
+    for item in a.expect + a.symbol:
+        name, claim = item.rsplit(":", 1)
+        path = local(root, name)
+        if not path.is_file():
+            issues.append("Missing: " + name)
+            continue
+        hashes[name] = digest(path)
+        if item in a.expect and hashes[name] != claim:
+            issues.append("Contract changed: " + name)
+        if item in a.symbol:
+            index = definitions(path)
+            if index is None or claim not in index:
+                issues.append("UNVERIFIED symbol: " + item)
+            else:
+                symbols[item] = index[claim]
+    if not (hashes or a.new or issues):
+        raise ValueError("empty claims")
+    return result(dict(files=hashes, symbols=symbols, planned=a.new),
+                  "Reconcile claims and rebind" if issues else "Run the scoped Bolt", issues)
+
+
+def preview(root, a):
+    if a.surface in {"cli", "tweak"}:
+        return result({}, "Check affected area and action" if a.surface == "tweak" else "Test CLI output")
+    if a.surface not in {"web", "native"}:
+        raise ValueError("choose a surface")
+    targets = {"direction": a.file[0] if a.file else None, "mobile": a.mobile, "recovery": a.recovery}
+    if a.surface == "web":
+        targets["desktop"] = a.desktop
+    missing = []
+    for role, name in targets.items():
+        if not name or not local(root, name).is_file() or not local(root, name).stat().st_size:
+            missing.append("UNVERIFIED: " + role)
+    return result(targets, "Supply missing previews" if missing else
+                  "Inspect artifacts manually and request Gate 2 approval", missing)
+
+
+ACTIONS = {"inspect": inspect, "bind": bind, "preview": preview}
 
 
 def main():
@@ -120,6 +180,10 @@ def main():
     parser.add_argument("--risk", choices=["low", "medium", "high"])
     for flag in ("file", "require", "optional", "env", "skill"):
         parser.add_argument("--" + flag, action="append", default=[])
+    for key in ("new", "expect", "symbol"):
+        parser.add_argument("--" + key, action="append", default=[])
+    for key in ("surface", "desktop", "mobile", "recovery"):
+        parser.add_argument("--" + key)
     a = parser.parse_args()
     try:
         root = a.project.resolve(strict=True)
