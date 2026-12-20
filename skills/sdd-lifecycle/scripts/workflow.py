@@ -405,6 +405,8 @@ def unit(root, a):
 
 
 ACTIONS = {"inspect": inspect, "bind": bind, "preview": preview, "sync": sync, "checkpoint": checkpoint, "resume": checkpoint, "delivery": delivery, "index": index, "remember": memory, "recall": memory, "promote": memory, "undo": memory, "parity": parity, "unit": unit}
+ACTIONS["migrate-data"] = lambda root, args: run_path(str(HERE / "migrate_data.py"))["run"](
+    root, args, result, inventory)
 ACTIONS["map-features"] = lambda root, args: run_path(str(HERE / "map_features.py"))["run"](
     root, args, result, inventory)
 
@@ -430,6 +432,10 @@ def main():
         parser.add_argument("--" + key)
     parser.add_argument("--approve", action="store_true")
     # Unit selection uses the shared --unit flag.
+    parser.add_argument("--engine", default="sqlite")
+    parser.add_argument("--source")
+    parser.add_argument("--mapping")
+    parser.add_argument("--apply", action="store_true")
     a = parser.parse_args()
     try:
         root = a.project.resolve(strict=True)

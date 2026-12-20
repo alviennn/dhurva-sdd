@@ -57,6 +57,17 @@ python scripts/workflow.py map-features lama --target baru --json
 
 Inventaris statis memasangkan dekorator rute Python, panggilan literal app/router/server JavaScript dan nama tes sederhana. Tinjau lokasi sumber, pasangan ambigu, fitur hilang dan tambahan. Rute dinamis, prefix router dan framework lain perlu diperiksa manual. Nama cocok belum membuktikan perilaku setara.
 
+### Migrasi SQLite
+
+Gunakan snapshot SQLite lokal yang sudah ditutup, tanpa WAL atau journal aktif, dan cukup RAM untuk satu salinan database. Simulasi berlangsung di memori. Buat `lama/peta.json` bila nama tabel atau kolom berubah. Misalnya `{"tables":{"team":"groups"},"columns":{"team":{"label":"name"}}}`. Kunci memakai nama asal. Tanpa pemetaan, struktur dipertahankan.
+
+```sh
+python scripts/workflow.py migrate-data lama --source data.db --mapping peta.json --target baru/data.db
+python scripts/workflow.py migrate-data lama --source data.db --mapping peta.json --target baru/data.db --apply
+```
+
+Tujuan relatif terhadap direktori kerja. Siapkan folder tujuan terlebih dahulu. Setelah pemeriksaan isi dan integritas, publikasi memakai hard link lokal tanpa menimpa berkas lama. Hasil identik dapat digunakan ulang. Saat konflik, pertahankan database lama dan pilih tujuan kosong. Uji konsumen sebelum beralih. Perubahan tipe, konversi mesin lain dan database produksi tidak didukung.
+
 ## Mulai Cepat
 
 Bootstrap proyek menambahkan `/docs/` ke `.gitignore` dan menjaga aturan sebelumnya. Dokumen diskusi tetap lokal. Jika muncul `TRACKED_DOCS`, Git sudah melacak sebagian file. Installer mempertahankan indeks Git. Agent harus mengecualikan direktori itu saat commit dan meminta persetujuan sebelum melepas pelacakan. Aturan ini hanya berlaku di root proyek. Contoh di `examples/*/docs/` tetap bisa diuji.
