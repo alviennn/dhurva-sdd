@@ -39,7 +39,7 @@
 | **0 · Ground** *(existing)* | Baca instruksi lokal, periksa working tree, telusuri entry point hingga konsumen, dan rekam baseline tes sebelum mengedit. | `docs/vault/CODEBASE.md` — acuan mengikat agar perubahan selaras dengan repo nyata. |
 | **1 · Intent & PRD** *(Idea)* | Pastikan masalah, persona, KPI, kebutuhan `REQ-XX`, non-goal, alur utama/pemulihan, dan kriteria penerimaan (`AC-XX`). | **Gate 1** — persetujuan eksplisit atas `docs/vault/PRD.md` & `INTENT.md` sebelum perencanaan. |
 | **2 · Units & Design** *(Plan)* | Pecah fitur menjadi **Unit** & **Bolt** terurut, rancang sistem/layar UI atau kontrak evaluasi ML, lalu kunci aturan proyek. | **Gate 2** — persetujuan atas `UNITS.md`, `AGENTS.md`, serta `DESIGN.md` / `MODEL_SPEC.md`. |
-| **3 · Bolts** *(Build → Verify → Review)* | Implementasi 1:1 seminimal mungkin (`ponytail`), verifikasi dengan tes/browser/eval nyata, jalankan `code-review` 2 sumbu (*Standards + Spec*), lalu cek `--close`. | Bukti aktual `PASS:` ditautkan ke AC di `UNITS.md` sebelum lanjut ke Bolt berikutnya. |
+| **3 · Bolts** *(Build → Verify → Review)* | Implementasi 1:1 seminimal mungkin (`ponytail`), verifikasi dengan tes/browser/eval nyata, jalankan `code-review` 2 sumbu (*Standards + Spec*), lalu cek `--close`. | Tautkan bukti aktual `PASS:` ke AC di berkas Unit aktif. |
 | **4 · Release** *(Ship)* | Lengkapi audit keamanan, paritas env/secrets, migrasi + rollback, observabilitas, lalu jalankan smoke test pascarilis. | **Gate 3** — konfirmasi eksplisit sebelum deploy produksi, tag rilis, atau submit store; hasil masuk `RELEASE.md`. |
 
 > [!TIP]
@@ -48,6 +48,30 @@
 ---
 
 ## Mulai Cepat
+
+### Buka satu Unit
+
+Pada rencana baru, cari hasil yang dituju di [indeks Unit](docs/vault/UNITS.md). Jika sudah tahu ID, langsung buka [U-005](docs/vault/units/U-005.md) atau jalankan perintah berikut dari checkout.
+
+```sh
+python scripts/workflow.py unit . --unit 5
+python scripts/workflow.py inspect . --task "perubahan techstack" --require git --json
+```
+
+Di proyek konsumen gunakan jalur absolut ke `sdd-lifecycle/scripts/workflow.py` yang terpasang. Bentuk umum perintah adalah `python scripts/workflow.py AKSI PROYEK`. Gunakan `--change NAMA` untuk tugas dalam perubahan terbatas. ID angka dan U-005 didukung. Validator memeriksa keseluruhan indeks secara lokal tanpa meminta agent memuat semua Unit. Vault lama tetap terbaca.
+
+| Aksi | Masukan dan hasil |
+| --- | --- |
+| inspect | Ulangi `--file`, `--require`, `--optional`, `--env NAMA` atau `--skill DIREKTORI`. Periksa rekomendasi dengan pemanggil asli. Risiko tinggi tetap guarded. |
+| bind / index | `bind . --file scripts/workflow.py` menghasilkan SHA-256. Gunakan `--expect jalur:sha256`, `--new jalur`, `--symbol modul.py:nama`. `index . --file modul.py` membaca definisi Python tingkat atas. |
+| preview | `--surface web --file DESIGN.md --desktop layar.html --mobile layar.html --recovery galat.html` memeriksa keberadaan artefak. Agent tetap harus membuka dan menilai render. |
+| checkpoint / resume | `checkpoint . --unit 5 --bolt B5.1 --revision 3 --proof "hasil tes" --file jalur --next "uji regresi"` mengganti checkpoint lokal. Lanjutkan dengan `resume . --revision 3`. |
+| sync | `sync . --base HEAD` melaporkan Unit terdampak dan file yang belum dipetakan. Gunakan SHA terakhir yang terverifikasi untuk perubahan lintas commit. |
+| delivery | `--revision 3 --report hasil.json` memeriksa laporan seperti `{"revision":"3","intent":"SHA256_INTENT","results":{"AC-01":{"status":"PASS","proof":"tes aktual","files":{"jalur":"SHA256"}}}}`. Isi semua AC dengan bukti asli. |
+| remember / recall / promote / undo | `remember . --key layout --value compact` menyimpan preferensi lokal. `promote . --key layout --approve` mencatat izin berbagi. Tidak mengubah konfigurasi global. `undo . --key layout` membatalkan perubahan terakhir. |
+| parity | `parity lama --target baru --file hasil/alur.json` membandingkan berkas hasil uji di dua direktori terpisah. Jalankan aplikasi dan tes perilaku secara terpisah. |
+
+Status READY dan WARNING memakai kode 0, BLOCKED memakai 1, masukan tidak valid memakai 2. Keputusan memerlukan tombol interaktif dari host. Tanpa dukungan tersebut agent menahan langkah terkait dengan DECISION_PENDING.
 
 ### 1. Ambil toolkit
 
@@ -149,7 +173,8 @@ Seluruh keputusan, spesifikasi, dan bukti verifikasi disimpan sebagai Markdown r
 | `docs/vault/CODEBASE.md` | Stage 0 (sistem existing) | Revisi, peta area terdampak, kontrak, baseline tes, kendala |
 | `docs/vault/PRD.md` | Stage 1 (proyek baru / fitur utama) | Masalah & bukti, persona, KPI, `REQ-XX` (`P0–P2`), non-goal, user journey, NFR/guardrails, & decision log ([template](templates/PRD.md)) |
 | `docs/vault/INTENT.md` | Stage 1 (kontrak ringkas) | Tujuan, lingkup, non-goal, fakta domain, log persetujuan, & daftar kanonis `AC-XX` untuk validator |
-| `docs/vault/UNITS.md` | Stage 2 & setiap Bolt | Unit, Bolt, pemetaan AC, status, bukti aktual `PASS:`, hambatan, titik lanjut |
+| `docs/vault/UNITS.md` | Stage 2 & saat status berubah | Indeks tautan, dependensi dan status |
+| `docs/vault/units/U-001.md` | Setiap Bolt | Detail satu Unit, AC, bukti aktual `PASS:`, hambatan dan titik lanjut |
 | `DESIGN.md` | Saat ada antarmuka UI | Token warna/tipografi/spasi, kontrak komponen, screen ID, alur & recovery state |
 | `docs/vault/MODEL_SPEC.md` | Saat ada ML / AI | Kontrak data, baseline, golden set, metrik, batas latensi/biaya, fallback |
 | `docs/vault/RELEASE.md` | Stage 4 (Release) | Checklist prarilis, sinyal sehat, pemicu rollback, hasil smoke test pascarilis |
@@ -288,9 +313,9 @@ Referensi lengkap: [Panduan Design System](skills/sdd-lifecycle/references/ui-de
 <summary><strong>Prompt harian & protokol handoff lintas sesi / agen</strong></summary>
 
 - **Mulai Bolt setelah Gate 2:**
-  > *"Baca keputusan terakhir di `AGENTS.md` dan `docs/vault/UNITS.md`. Kerjakan Bolt pertama yang siap, jalankan pemeriksaan terkait AC, review diff, lalu catat hasil dan revisinya."*
+  > *"Baca AGENTS.md dan cari Unit siap di indeks. Buka hanya berkas Unit itu, kerjakan Bolt pertama yang siap, uji AC dan catat buktinya."*
 - **Melanjutkan di agen lain (Antigravity ↔ Codex ↔ Claude Code):**
-  > *"Baca `AGENTS.md` dan entri Bolt aktif di `docs/vault/UNITS.md`. Cocokkan revisi dan perubahan lokal dengan catatan handoff, lalu lanjutkan dari pemeriksaan terakhir."*
+  > *"Baca AGENTS.md dan berkas Unit aktif. Cocokkan revisi dan perubahan lokal dengan catatan handoff, lalu lanjutkan dari pemeriksaan terakhir."*
 - **Meninjau UI sebelum coding:**
   > *"Tinjau `DESIGN.md` bersama alur di `INTENT.md`. Jalankan tugas utama dan alur pemulihan pada preview, lalu catat masalah atau keputusan untuk Gate 2."*
 - **Menyiapkan rilis (Stage 4):**
