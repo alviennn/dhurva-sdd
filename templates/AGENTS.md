@@ -8,7 +8,7 @@
   - `docs/vault/PRD.md` & `docs/vault/INTENT.md` — Product requirements & canonical `AC-XX` contract
   - `docs/vault/UNITS.md` — Repo-level Units, Bolts & `PASS:` verification evidence
   - `DESIGN.md` / `docs/vault/MODEL_SPEC.md` / `docs/vault/RELEASE.md` — UI, ML/AI, and release specs (only when applicable)
-- **Decision & Halt Protocol:** On ambiguity, missing files, vault conflicts, or failed validation, stop and ask 1–3 multiple-choice questions with `(Recommended)` first. Never guess or loop blindly.
+- **Decision & Halt Protocol:** On ambiguity, missing required files, vault conflicts or failed validation, stop and align. Use **interactive choice buttons** for every decision, including yes/no, recovery and Gates 1–3. Invoke `request_user_input_async`, `request_user_input`, or the host's equivalent with actual options. Group 1–3 questions, each with 2–4 concise buttons in the user's language, `(Recommended)` first with a brief reason. Include a revise or defer choice for approvals. Wait for explicit submission. A preselection, silence or timeout never authorizes action. Never substitute typed replies, numbered lists or simulated buttons. If no interactive control is available, report `DECISION_PENDING` and pause dependent work until a button-capable session is available.
 - **Anti-Hallucination:** Verify paths, symbols, APIs, and commands against the real workspace; run fresh checks before claiming completion.
 
 ## Build & Verification Commands

@@ -11,11 +11,10 @@ For every **new project, brownfield feature, major redesign, or multi-module tas
 Before planning, editing or reviewing any visible interface, read the **UI quality gate** in `sdd-lifecycle/SKILL.md` and follow its ordered steps. This applies to direct, assisted, guarded and Escape Hatch work, including one-file tweaks and skip-spec. Resolve `antislop` mode first and load `antislop-ui` explicitly. Stage lists and wildcard mentions never count as reading skills. Require visual evidence and resolution of critical findings before declaring UI complete. Keep direct evidence in chat. Skip this gate for nonvisual work.
 
 ## 1. Interactive Decision Protocol (All Stages, Including Bolts)
-Whenever ambiguity, trade-offs, or uncovered choices appear—during Grounding, Intent, Units/Design, **or Bolt execution**—pause and align with the user instead of guessing (use `ask_question` or the agent's native choice UI when available; otherwise present numbered options in chat):
+Use **interactive choice buttons** for every decision, including yes/no, recovery and Gates 1–3. Invoke `request_user_input_async`, `request_user_input`, or the host's equivalent with actual options. Group 1–3 questions, each with 2–4 concise buttons in the user's language, `(Recommended)` first with a brief reason. Include a revise or defer choice for approvals. Wait for explicit submission. A preselection, silence or timeout never authorizes action. Never substitute typed replies, numbered lists or simulated buttons. If no interactive control is available, report `DECISION_PENDING` and pause dependent work until a button-capable session is available.
 - **Batch size:** 1–3 focused questions per turn.
 - **Format:** 2–4 concise multiple-choice options per question. Always put the **`(Recommended)`** option **first** with a brief reason or trade-off (e.g., `(Recommended) Option A — matches existing repo pattern, zero extra deps`).
 - **When to trigger mid-Bolt:** Unexpected edge cases, schema/API trade-offs, library choices, UI states not covered in `DESIGN.md`, or scope drift.
-- **Trivial yes/no:** Ask in plain text instead of a multiple-choice form.
 
 ---
 

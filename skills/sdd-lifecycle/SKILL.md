@@ -26,6 +26,8 @@ Use for visible UI in every lane, even direct and skip-spec. Skip for nonvisual 
 Record skills actually read and decisions applied, viewport/state, artifact paths, interaction results, findings, corrections and remaining limits. Use chat for direct, scoped tasks for assisted and Bolt evidence for guarded. Do not create vault files for direct work.
 
 ## 1. Progressive Disclosure — Load Only What Applies
+
+Use **interactive choice buttons** for every decision, including yes/no, recovery and Gates 1–3. Invoke `request_user_input_async`, `request_user_input`, or the host's equivalent with actual options. Group 1–3 questions, each with 2–4 concise buttons in the user's language, `(Recommended)` first with a brief reason. Include a revise or defer choice for approvals. Wait for explicit submission. A preselection, silence or timeout never authorizes action. Never substitute typed replies, numbered lists or simulated buttons. If no interactive control is available, report `DECISION_PENDING` and pause dependent work until a button-capable session is available.
 Use `sdd-teach` throughout all five stages and on the fast path. Explain consequential decisions and show the user how each result was verified.
 
 **Keep SDD lightweight, useful, and token-efficient:**
@@ -72,7 +74,7 @@ Choose the entry point from the actual workspace. A repository containing only a
 3. **Binding Rule:** Every subsequent Intent, Unit, and Bolt must strictly conform to `CODEBASE.md`. Contradicting an existing convention requires explicit user approval via `ask_question`.
 
 ### Stage 1: Intent & PRD (Brainstorming, Framing & Requirements)
-1. Clarify goals and trade-offs using the **Interactive Decision Protocol** (1–3 focused questions/batch, 2–4 concise multiple-choice options with **`(Recommended)` first**—using the agent's native choice UI when available or numbered options in chat).
+1. Clarify goals and trade-offs using the interactive buttons above.
 2. Confirm: target users/personas, problem evidence, business KPI/success metric, platform track(s) (Web / Mobile / ML-AI), explicit non-goals, constraints (budget, latency, privacy, offline, compliance), and stack.
 3. Write `docs/vault/PRD.md` (problem, personas, metrics, scope/non-goals, user journeys, prioritized `REQ-XX` mapped to `AC-XX`, NFRs/guardrails, open questions, decision log) and the lean binding contract `docs/vault/INTENT.md` (canonical `AC-XX` list validated by `validate-vault.py`).
 4. **Gate 1:** Explicit user approval of `PRD.md` and `INTENT.md`.
