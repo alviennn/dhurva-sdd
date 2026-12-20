@@ -6,6 +6,12 @@ Use this guide at intake, when a Bolt crosses a system boundary, or when resumin
 
 ## Choose the starting point
 
+For a rebuild, keep source and replacement in separate roots. List each legacy journey, representative input, expected output, error and recovery. Run both products in isolated fixtures, save deterministic sanitized outputs with matching relative names and run workflow.py parity. Review intentional differences individually. On failure leave routing on the legacy version, restore the prior candidate, and repeat. File equality alone cannot prove live behavior.
+
+Use index to locate top-level Python definitions without importing the project. Unsupported files and invalid syntax stay UNVERIFIED. Use bind --expect for exact contracts and inspect callers separately.
+
+Use remember only for confirmed non-sensitive preferences. Consult recall at handoff and confirm relevance. Promotion records explicit approval in the source vault for manual transfer to a shared rule. Never silently load another project's preferences. Undo the last change by key and review any separately published copies.
+
 | Workspace evidence | Starting point | First deliverable |
 | --- | --- | --- |
 | Empty directory, brief, or toolkit instructions only | Greenfield, Stage 1 | Intent with one observable user outcome |

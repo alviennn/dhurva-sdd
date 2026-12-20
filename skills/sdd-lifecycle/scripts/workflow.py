@@ -325,7 +325,69 @@ def delivery(root, a):
     return result(evidence, "Repeat missing or stale checks" if issues else "Review evidence before closure", issues)
 
 
-ACTIONS = {"inspect": inspect, "bind": bind, "preview": preview, "sync": sync, "checkpoint": checkpoint, "resume": checkpoint, "delivery": delivery}
+def index(root, a):
+    if not a.file:
+        raise ValueError("provide source files")
+    evidence, issues = {}, []
+    for name in a.file:
+        path = local(root, name)
+        symbols = definitions(path) if path.is_file() else None
+        evidence[name] = symbols
+        if symbols is None:
+            issues.append("UNVERIFIED: " + name)
+    return result(evidence, "Verify unsupported sources manually" if issues else "Bind required definitions", issues)
+
+
+def memory(root, a):
+    path = local(root, "docs/vault/preferences.json")
+    if path.is_symlink() or path.parent.resolve() != path.parent:
+        raise ValueError("invalid preferences path")
+    data = read_object(path) if path.exists() else {"local": {}, "approved": {}, "history": {}}
+    if a.action == "recall":
+        return result(data["local"], "Confirm relevance before applying preferences")
+    key = a.key
+    if not key or not re.fullmatch(r"[\w.-]+", key):
+        raise ValueError("invalid key")
+    local_values, approved = data["local"], data["approved"]
+    history = data["history"].setdefault(key, [])
+    if a.action == "undo":
+        if not history:
+            return result({}, "Review preference history", ["No previous value"])
+        previous = history.pop()
+        for table, value in zip((local_values, approved), previous):
+            if value is None:
+                table.pop(key, None)
+            else:
+                table[key] = value
+    else:
+        history.append([local_values.get(key), approved.get(key)])
+        if a.action == "remember":
+            if not a.value or not a.value.strip():
+                raise ValueError("empty preference")
+            local_values[key] = a.value
+        elif not a.approve or key not in local_values:
+            return result({}, "Obtain explicit approval for the specific value", ["Promotion blocked"])
+        else:
+            approved[key] = local_values[key]
+    atomic(path, data)
+    return result(data, "Review approved values before sharing outside this project")
+
+
+def parity(root, a):
+    if not a.target or not a.file:
+        raise ValueError("provide replacement and output fixtures")
+    target = Path(a.target).resolve()
+    if target.is_relative_to(root) or root.is_relative_to(target) or not target.is_dir():
+        return result({}, "Choose separate existing roots", ["Invalid or overlapping roots"])
+    baseline = snapshot(root, a.file)
+    candidate = snapshot(target, a.file)
+    evidence = {p: "PASS" if h and candidate[p] == h else "MISMATCH" for p, h in baseline.items()}
+    issues = [p for p, status in evidence.items() if status != "PASS"]
+    return result(evidence, "Keep legacy active, restore the candidate fixture and rerun" if issues
+                  else "Review behavior and rollback before cutover", issues)
+
+
+ACTIONS = {"inspect": inspect, "bind": bind, "preview": preview, "sync": sync, "checkpoint": checkpoint, "resume": checkpoint, "delivery": delivery, "index": index, "remember": memory, "recall": memory, "promote": memory, "undo": memory, "parity": parity}
 
 
 def main():
@@ -345,6 +407,9 @@ def main():
         parser.add_argument("--" + key)
     parser.add_argument("--blocker", action="append", default=[])
     parser.add_argument("--report")
+    for key in ("key", "value", "target"):
+        parser.add_argument("--" + key)
+    parser.add_argument("--approve", action="store_true")
     a = parser.parse_args()
     try:
         root = a.project.resolve(strict=True)
