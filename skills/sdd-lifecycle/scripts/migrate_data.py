@@ -31,6 +31,20 @@ def offline(path):
     return db
 
 
+def table_rows(db, table):
+    info = db.execute("SELECT wr FROM pragma_table_list WHERE schema='main' AND name=?", (table,)).fetchone()
+    if not info:
+        raise ValueError("unknown table")
+    prefix = ""
+    if not info[0]:
+        names = {row[1].casefold() for row in db.execute("PRAGMA table_xinfo(" + quoted(table) + ")")}
+        alias = next((name for name in ("rowid", "_rowid_", "oid") if name not in names), None)
+        if not alias:
+            raise ValueError("cannot verify rowid")
+        prefix = alias + ", "
+    return db.execute(f"SELECT {prefix}* FROM {quoted(table)} NOT INDEXED")
+
+
 class SQLite:
     def inspect(self, source):
         rows = source.execute("SELECT name,sql FROM sqlite_schema WHERE type='table' ORDER BY name")
@@ -76,11 +90,11 @@ class SQLite:
             raise ValueError("integrity failure")
         counts = {}
         for old, (new, _) in plan.items():
-            left = source.execute(f"SELECT * FROM {quoted(old)} NOT INDEXED")
-            right = candidate.execute(f"SELECT * FROM {quoted(new)} NOT INDEXED")
+            left = table_rows(source, old)
+            right = table_rows(candidate, new)
             counts[new] = 0
             for a, b in zip_longest(left, right):
-                if a != b:
+                if a != b or any(type(x) is not type(y) for x, y in zip(a, b)):
                     raise ValueError("content mismatch")
                 counts[new] += 1
         return counts

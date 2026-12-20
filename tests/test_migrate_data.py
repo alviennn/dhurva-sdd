@@ -61,3 +61,12 @@ class Migration(Sandbox):
             db.commit()
         self.cli("migrate-data", *self.args, "--apply", code=1)
         self.assertFalse(self.output.exists())
+
+    def test_existing_target_storage_class_and_rowid(self):
+        with closing(sqlite3.connect(self.db)) as db:
+            db.executescript("CREATE TABLE untyped(v); INSERT INTO untyped(rowid,v) VALUES(5,1);")
+        self.cli("migrate-data", *self.args, "--apply")
+        for sql in ("UPDATE untyped SET v=1.0", "UPDATE untyped SET rowid=9,v=1"):
+            with closing(sqlite3.connect(self.output)) as db:
+                db.executescript(sql)
+            self.cli("migrate-data", *self.args, "--apply", code=1)
