@@ -1,5 +1,9 @@
 # Designing a UI system
 
+Before Gate 2 on a new UI or major redesign, show one primary flow with realistic content and error recovery. Start with user references and local assets. When helpful, consult [VoltAgent](https://github.com/VoltAgent/awesome-design-md) for one pattern and record what you used and excluded. Keep an offline path. Never replace the project's DESIGN.md with a reference.
+
+Summarize visual priorities, density, typography, spacing and project-specific anti-patterns in DESIGN.md. Provide viewable local previews at target sizes. Use workflow.py preview --surface web with --file DESIGN.md, --desktop, --mobile and --recovery paths. For native mobile omit desktop and use --surface native. A responsive prototype may cover multiple roles. The command checks presence only. Open the previews and record hierarchy, contrast, focus, reflow, recovery and pending interactions before requesting approval. Use focused visual checks for small tweaks and skip visual review for CLI-only changes.
+
 Use this during Stage 2 for work with a human-facing interface. Maintain the decisions in the project's root `DESIGN.md`. Link an existing library, component catalog, or theme source wherever it already owns a decision. For a small change, document the affected roles and components. For a new product or redesign, work through the sections below using a representative screen to exercise the system.
 
 ## Required design system contents
