@@ -1,5 +1,6 @@
 from test_workflow import Sandbox, ROOT
 import subprocess
+import os
 import sys
 
 
@@ -47,3 +48,10 @@ class SplitPlan(Sandbox):
         self.valid(0)
         report = self.cli("unit", "--unit", "2")
         self.assertNotIn("Area 1", str(report))
+
+    def test_utf8_redirect(self):
+        self.one.write_text(self.body(1) + "input → output", encoding="utf8")
+        data = subprocess.check_output([sys.executable, ROOT / "scripts/workflow.py",
+                                        "unit", self.root, "--unit", "1"],
+                                       env=dict(os.environ, PYTHONIOENCODING="cp1252"))
+        self.assertIn("input → output", data.decode("utf8"))

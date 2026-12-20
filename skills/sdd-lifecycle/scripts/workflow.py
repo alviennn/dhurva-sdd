@@ -441,6 +441,8 @@ def main():
         data = result({}, "Correct input and retry", ["Invalid or inaccessible input: " + type(exc).__name__])
         code = 2
     if a.action == "unit" and not a.json and not code:
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8")
         print(data["evidence"]["body"])
     else:
         print(json.dumps(dict(version=1, action=a.action, **data), indent=None if a.json else 2))
