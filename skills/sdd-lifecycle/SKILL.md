@@ -5,12 +5,25 @@ description: >-
   projects from initial grounding through production release. Load when starting
   a new project, brownfield feature, major redesign, multi-module architecture,
   or production launch so only the relevant domain track and vault templates are
-  loaded on demand.
+  loaded on demand. Also use before designing, changing or reviewing visible UI,
+  including small styling fixes and skip-spec requests in any lane.
 ---
 
 # Universal Spec-Driven Development (`sdd-lifecycle`)
 
 Single unified SDD instrument for **Website**, **Mobile**, and **ML/AI** systems—from discovery to production operations.
+
+## UI quality gate
+
+Use for visible UI in every lane, even direct and skip-spec. Skip for nonvisual work. Run the steps separately, opening each named SKILL.md before using it. Reuse skills already read this session. If missing, name the gap and apply the concrete checks below manually. Never claim a skill ran from its catalog entry.
+
+1. **Start before planning.** Read `antislop`, resolve and announce its mode per its own instructions. In `during` mode read `antislop-ui` now and apply both through implementation. In `after` mode defer AntiSlop checks to review and respect its fix selection. For review-only requests inspect the existing result without editing.
+2. **Choose direction.** Read `design-taste-frontend` and `frontend-design`. Identify the user's primary task, actual content and an existing screen, approved reference or product constraint. Explain one concrete hierarchy or spacing choice and one rejected generic pattern. Preserve the existing system and scope. For a tiny fix one sentence suffices. For example, align a login action with the form fields and keep secondary help quiet. Avoid adding another panel around the button.
+3. **Check before building.** For new layouts use `references/ui-design-system.md` and `references/ui-screens.md`. Walk through real copy, first action, typography, contrast, grouping and narrow-screen order. Challenge repeated cards, decorative gradients, identical sections and placeholder metrics. Keep only patterns justified by the task or approved design. Resolve conflicts before implementation. Apply `antislop-layoutmobile` for mobile layout in during mode, or at review in after mode. Preserve approval gates where required.
+4. **Inspect the render.** Use `playwright-cli` for web or the platform equivalent. Open desktop and mobile screenshots for responsive web, or each targeted size for native UI. Compare matching content and state with the chosen direction. Test the affected action, keyboard focus and relevant recovery states. For design-only work inspect the mockups and mark runtime checks pending. Never infer visual quality from a build.
+5. **Critique and repeat.** In after mode load `antislop-ui` now. Use `visual-audit` and `design-critique` on the rendered evidence. Identify the first focal point, any competing decoration and specific deviations. Treat obscured actions, unreadable content, broken mobile layout or violations of approved visual constraints as critical. Fix within authorized scope and inspect fresh captures again. If evidence is missing mark it UNVERIFIED. Block visual sign-off on missing required evidence or unresolved critical findings.
+
+Record skills actually read and decisions applied, viewport/state, artifact paths, interaction results, findings, corrections and remaining limits. Use chat for direct, scoped tasks for assisted and Bolt evidence for guarded. Do not create vault files for direct work.
 
 ## 1. Progressive Disclosure — Load Only What Applies
 Use `sdd-teach` throughout all five stages and on the fast path. Explain consequential decisions and show the user how each result was verified.

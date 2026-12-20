@@ -154,6 +154,26 @@ class ToolkitTests(unittest.TestCase):
         install_sh = (ROOT / "scripts/install.sh").read_bytes()
         self.assertNotIn(b"\r", install_sh, "scripts/install.sh must use pure LF line endings")
 
+    def test_ui_review_survives_lane_selection(self):
+        for lane, args in (("direct", ["--skip-spec"]), ("assisted", ["--risk", "medium"]),
+                           ("guarded", ["--risk", "high"])):
+            with self.subTest(lane=lane):
+                result = subprocess.run(
+                    [sys.executable, ROOT / "scripts/route_lane.py", "--task",
+                     "rapikan tampilan UI halaman login", "--json", *args],
+                    capture_output=True, text=True, check=True)
+                decision = json.loads(result.stdout)
+                self.assertEqual(decision["lane"], lane)
+                self.assertIn("For visible UI", decision["next_step"])
+                self.assertIn("UI quality gate", decision["next_step"])
+        rule = (ROOT / "rules/GLOBAL_SDD.md").read_text(encoding="utf-8")
+        self.assertIn("UI quality gate", rule)
+        skill = (ROOT / "skills/sdd-lifecycle/SKILL.md").read_text(encoding="utf-8")
+        gate = skill.split("## UI quality gate", 1)[1].split("\n## ", 1)[0]
+        for token in ("antislop-ui", "design-taste-frontend", "frontend-design",
+                      "visual-audit", "design-critique", "UNVERIFIED", "screenshots"):
+            self.assertIn(token, gate)
+
     def test_route_lane_scenarios(self):
         scenarios_dir = ROOT / "tests/scenarios"
         for name in ("direct", "guarded", "brownfield-diff", "halt-recovery"):

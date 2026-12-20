@@ -6,6 +6,10 @@ For every **new project, brownfield feature, major redesign, or multi-module tas
 
 ---
 
+## UI quality gate
+
+Before planning, editing or reviewing any visible interface, read the **UI quality gate** in `sdd-lifecycle/SKILL.md` and follow its ordered steps. This applies to direct, assisted, guarded and Escape Hatch work, including one-file tweaks and skip-spec. Resolve `antislop` mode first and load `antislop-ui` explicitly. Stage lists and wildcard mentions never count as reading skills. Require visual evidence and resolution of critical findings before declaring UI complete. Keep direct evidence in chat. Skip this gate for nonvisual work.
+
 ## 1. Interactive Decision Protocol (All Stages, Including Bolts)
 Whenever ambiguity, trade-offs, or uncovered choices appear—during Grounding, Intent, Units/Design, **or Bolt execution**—pause and align with the user instead of guessing (use `ask_question` or the agent's native choice UI when available; otherwise present numbered options in chat):
 - **Batch size:** 1–3 focused questions per turn.
