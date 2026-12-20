@@ -215,7 +215,7 @@ def sync(root, a):
         paths.update(p for p in output.split("\0") if p and not VAULT["is_vault_meta"](p))
     folder = vault_dir(root, a)
     units = folder / ("tasks.md" if a.change else "UNITS.md")
-    text = local(root, str(units.relative_to(root))).read_text(encoding="utf-8-sig")
+    text = VAULT["read_plan"](local(root, str(units.relative_to(root))))
     mapping = VAULT["parse_unit_file_map"](text)
     affected = set()
     unknown = []
@@ -256,10 +256,15 @@ def snapshot(root, files):
 
 def unit_files(root, folder, change, unit):
     plan = folder / ("tasks.md" if change else "UNITS.md")
-    text = local(root, plan.relative_to(root).as_posix()).read_text(encoding="utf-8-sig")
-    patterns = VAULT["parse_unit_file_map"](text).get(unit, [])
+    text = VAULT["read_plan"](local(root, plan.relative_to(root).as_posix()), unit)
+    patterns = VAULT["parse_unit_file_map"](text).get(VAULT["unit_id"](unit), [])
     return sorted(name for name in inventory(root) if not VAULT["is_vault_meta"](name)
                   and any(VAULT["matches_pattern"](name, pat) for pat in patterns))
+
+
+def plan_stamp(folder, change, unit):
+    body = VAULT["read_plan"](folder / ("tasks.md" if change else "UNITS.md"), unit)
+    return hashlib.sha256(body.encode("utf8")).hexdigest()
 
 
 def checkpoint(root, a):
@@ -277,6 +282,7 @@ def checkpoint(root, a):
         if None in hashes.values():
             return result({}, "Check files and retry", ["Missing source or vault"])
         data = dict(version=1, head=head, files=hashes, scope=scope, unit=a.unit, bolt=a.bolt, revision=a.revision,
+                    plan=plan_stamp(folder, a.change, a.unit),
                     proof=a.proof, blockers=a.blocker, next_step=a.next)
         atomic(path, data)
         return result(data, "Resume after checking the workspace")
@@ -288,6 +294,7 @@ def checkpoint(root, a):
     if (a.revision and a.revision != data["revision"]) or data["head"] != head:
         issues.append("Revision changed")
     if (snapshot(root, data["files"]) != data["files"]
+            or plan_stamp(folder, a.change, data["unit"]) != data["plan"]
             or unit_files(root, folder, a.change, data["unit"]) != data["scope"]):
         issues.append("Scoped files changed")
     return result(data, "Recheck scope and repeat verification" if issues else data["next_step"], issues)
@@ -387,7 +394,16 @@ def parity(root, a):
                   else "Review behavior and rollback before cutover", issues)
 
 
-ACTIONS = {"inspect": inspect, "bind": bind, "preview": preview, "sync": sync, "checkpoint": checkpoint, "resume": checkpoint, "delivery": delivery, "index": index, "remember": memory, "recall": memory, "promote": memory, "undo": memory, "parity": parity}
+def unit(root, a):
+    if not a.unit:
+        raise ValueError("specify --unit")
+    folder = vault_dir(root, a)
+    path = folder / ("tasks.md" if a.change else "UNITS.md")
+    body = VAULT["read_plan"](local(root, path.relative_to(root).as_posix()), a.unit)
+    return result(dict(body=body), "Check only the cited dependencies and active Bolt")
+
+
+ACTIONS = {"inspect": inspect, "bind": bind, "preview": preview, "sync": sync, "checkpoint": checkpoint, "resume": checkpoint, "delivery": delivery, "index": index, "remember": memory, "recall": memory, "promote": memory, "undo": memory, "parity": parity, "unit": unit}
 
 
 def main():
@@ -410,6 +426,7 @@ def main():
     for key in ("key", "value", "target"):
         parser.add_argument("--" + key)
     parser.add_argument("--approve", action="store_true")
+    # Unit selection uses the shared --unit flag.
     a = parser.parse_args()
     try:
         root = a.project.resolve(strict=True)
@@ -420,7 +437,10 @@ def main():
     except (ValueError, KeyError, TypeError, OSError, RuntimeError) as exc:
         data = result({}, "Correct input and retry", ["Invalid or inaccessible input: " + type(exc).__name__])
         code = 2
-    print(json.dumps(dict(version=1, action=a.action, **data), indent=None if a.json else 2))
+    if a.action == "unit" and not a.json and not code:
+        print(data["evidence"]["body"])
+    else:
+        print(json.dumps(dict(version=1, action=a.action, **data), indent=None if a.json else 2))
     return code
 
 
