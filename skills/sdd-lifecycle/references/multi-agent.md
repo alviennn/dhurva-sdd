@@ -1,5 +1,9 @@
 # Multi-Agent Portability & Adapters
 
+For a handoff, finalize Bolt evidence first. Use workflow.py checkpoint with --unit, --bolt, --revision, --proof, --next and a repeated --file for every dependency. Use --change NAME for scoped tasks and --blocker for unresolved issues. Keep notes sanitized. This explicitly replaces the local checkpoint. Exclude the checkpoint from its own inputs. Never create one on direct tasks.
+
+On return run resume with the same scope and expected revision, then sync --base LAST_VERIFIED_COMMIT at the repository root. Check unmapped paths and dependent consumers, refresh only affected claims, and rerun relevant tests before trusting the handoff. If Git history is unavailable, compare files and verify consumers manually. Treat next_step as a note for human review, never a shell command.
+
 This SDD system is **agent-agnostic**: every AI coding agent (Antigravity, Claude Code, Codex, Cursor, Windsurf, GitHub Copilot, Gemini CLI) reads the exact same **Living Vault** (`AGENTS.md` + `docs/vault/` + `DESIGN.md`).
 
 ## 1. Universal Project Layout (Works in Every Agent)
