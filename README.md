@@ -28,6 +28,28 @@
 
 ---
 
+## Mulai Cepat
+
+Pasang sekali dengan **Python 3.10+** dan koneksi internet. Tidak perlu Git, folder repo, atau hak administrator. Perintah berikut menjalankan [kode installer](skills/sdd-lifecycle/scripts/dhurva.py) dari cabang `main` di GitHub. Tinjau sumbernya sebelum menjalankan.
+
+**Windows · PowerShell**
+
+```powershell
+python -I -c "from urllib.request import urlopen; exec(urlopen('https://raw.githubusercontent.com/alviennn/dhurva-sdd/main/skills/sdd-lifecycle/scripts/dhurva.py', timeout=20).read())" install
+```
+
+**macOS / Linux · Bash atau Zsh**
+
+```bash
+python3 -I -c "from urllib.request import urlopen; exec(urlopen('https://raw.githubusercontent.com/alviennn/dhurva-sdd/main/skills/sdd-lifecycle/scripts/dhurva.py', timeout=20).read())" install
+```
+
+1. Pilih **Codex**, **Claude Code**, **Antigravity / Gemini**, atau **semua**. Tekan Enter tanpa pilihan untuk batal. Tambahkan `codex`, `claude`, `antigravity`, atau `all` setelah `install` untuk melewati menu.
+2. Jalankan `dhurva doctor`. Jika perintah belum dikenali, ikuti [petunjuk PATH](#mengaktifkan-perintah-dhurva).
+3. Buka sesi baru di agent pilihan, masuk ke folder aplikasi, lalu tulis permintaan seperti *“Tambahkan filter periode pada ekspor CSV. Periksa perilaku lama sebelum mengubah kode.”*
+
+Untuk versi berikutnya cukup jalankan **`dhurva update`**. Target agent tersimpan di `~/.dhurva/state.json`.
+
 ## Alur 5 Tahap & 3 Gerbang Persetujuan
 
 <p align="center">
@@ -80,7 +102,7 @@ python scripts/workflow.py compare-runs lama --target baru --cases cases.json \
 
 Sesuaikan jalur absolut program dengan mesin lokal. Di Windows, gunakan jalur seperti `C:/Python/python.exe` di dalam array JSON. Argumen diberikan langsung tanpa shell. Pakai `--approve` hanya setelah meninjau dua perintah. Ini menjalankan kode lokal dengan izin pengguna dan tidak menyediakan sandbox. Laporan membandingkan byte stdout tanpa mencetak payload, stdout atau stderr. Keluaran kosong, hasil berbeda, exit gagal dan timeout memblokir perbandingan. Batas waktu berlaku per proses per kasus. Hasil sama hanya berlaku untuk kasus yang diuji.
 
-## Mulai Cepat
+## Bekerja dengan proyek SDD
 
 Bootstrap proyek menambahkan `/docs/` ke `.gitignore` dan menjaga aturan sebelumnya. Dokumen diskusi tetap lokal. Jika muncul `TRACKED_DOCS`, Git sudah melacak sebagian file. Installer mempertahankan indeks Git. Agent harus mengecualikan direktori itu saat commit dan meminta persetujuan sebelum melepas pelacakan. Aturan ini hanya berlaku di root proyek. Contoh di `examples/*/docs/` tetap bisa diuji.
 
@@ -110,26 +132,7 @@ Di proyek konsumen gunakan jalur absolut ke `sdd-lifecycle/scripts/workflow.py` 
 
 Status READY dan WARNING memakai kode 0, BLOCKED memakai 1, masukan tidak valid memakai 2. Keputusan memerlukan tombol interaktif dari host. Tanpa dukungan tersebut agent menahan langkah terkait dengan DECISION_PENDING.
 
-### 1. Ambil toolkit
-
-```sh
-git clone https://github.com/alviennn/dhurva-sdd.git
-cd dhurva-sdd
-```
-
-### 2. Pasang ke agen coding pilihan Anda
-
-```powershell
-# PowerShell (Windows) — ganti codex dengan antigravity, claude, atau all
-.\scripts\install.ps1 -Target antigravity
-```
-
-```bash
-# Bash (macOS / Linux)
-bash scripts/install.sh --target codex
-```
-
-### 3. Buka folder aplikasi Anda dan mulai dengan bahasa biasa
+### Contoh permintaan ke agent
 
 > **Proyek baru (Greenfield):**
 > *"Saya ingin pelanggan bisa memilih slot jadwal dan mendapat konfirmasi booking, termasuk penanganan saat slot sudah diambil. Mulai dari Intent."*
@@ -144,7 +147,42 @@ bash scripts/install.sh --target codex
 
 ## Instalasi & Pembaruan
 
-### Pilihan lingkup pemasangan
+### Kelola instalasi dari folder mana pun
+
+| Perintah | Hasil |
+| --- | --- |
+| `dhurva version` | Tampilkan ID versi dan agent terpasang. |
+| `dhurva doctor` | Periksa file yang hilang atau berubah. |
+| `dhurva update --check` | Cek versi sekarang tanpa memasang apa pun. |
+| `dhurva update` | Unduh file baru atau berubah dan pulihkan file terkelola yang hilang untuk semua target tersimpan. |
+| `dhurva add claude` | Tambahkan Claude Code. Pilihan lainnya `codex` dan `antigravity`. |
+| `dhurva uninstall` | Minta konfirmasi lalu hapus file terkelola yang masih cocok dengan catatan instalasi. |
+
+**Kapan ada notifikasi?** Saat `version` atau `doctor` dijalankan, Dhurva memeriksa GitHub paling sering sekali per 24 jam. Jika ada versi baru, terminal menyarankan `dhurva update`. Membuka agent saja tidak memicu pemeriksaan. Saat offline, pemeriksaan lokal tetap berjalan. Gunakan `update --check` untuk melewati jeda harian.
+
+Versi adalah ID pendek dari isi empat skill dan aturan global di `main`. Perubahan README saja tidak memicu update. CLI mencocokkan setiap file yang diunduh dengan ID objek GitHub sebelum menerapkan perubahan. Jika jaringan gagal atau isi tidak cocok, coba lagi nanti. Jika terjadi konflik, cadangkan edit lokal, pindahkan file yang dilaporkan ke luar folder skill, lalu ulangi perintah. Bandingkan cadangan sebelum menggabungkan kembali perubahan.
+
+**Instalasi lama** dari `scripts/install.*` belum memiliki inventaris CLI. Cadangkan dan pindahkan empat folder skill lama pada tabel di bawah sebelum [memasang CLI](#mulai-cepat) sekali. File aturan yang sudah ada tetap milik pengguna. Update global tidak menyentuh salinan `.sdd` di proyek.
+
+### Mengaktifkan perintah dhurva
+
+Launcher berada di `~/.local/bin`. Jika folder ini belum ada di PATH, tambahkan ke PATH pengguna. Untuk langsung menjalankan dari terminal saat ini, gunakan salah satu perintah berikut.
+
+```powershell
+$env:Path += ";$HOME\.local\bin"
+dhurva doctor
+```
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+dhurva doctor
+```
+
+Agar berlaku di terminal baru, tambahkan `%USERPROFILE%\.local\bin` ke **Path** pengguna Windows atau simpan baris `export` di `~/.bashrc` atau `~/.zshrc` sesuai shell.
+
+### Installer lokal dan bootstrap proyek
+
+Perintah berikut khusus untuk pengguna yang sudah memiliki folder toolkit, misalnya dari [arsip ZIP](https://github.com/alviennn/dhurva-sdd/archive/refs/heads/main.zip). Installer lokal tidak mencatat target CLI. Untuk target yang sudah dikelola CLI, gunakan `dhurva add` atau `dhurva update`.
 
 | Tujuan | PowerShell (dari folder toolkit) | Bash (dari folder toolkit) |
 | --- | --- | --- |

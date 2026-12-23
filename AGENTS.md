@@ -24,4 +24,5 @@ Untuk vault baru gunakan UNITS.md sebagai indeks dan satu file per Unit di docs/
 | Proyek baru dan existing | Proyek baru dimulai dari Intent. Starterkit dan kontrak yang tersedia diperiksa sebelum perencanaan. Pertahankan tiga lane. |
 | Privasi dan kompatibilitas | Inspeksi offline, tanpa eksekusi kode proyek, pencatatan nilai rahasia, pemasangan dependensi otomatis, stash, commit atau perubahan aturan global diam-diam. |
 | Referensi | Utamakan aset pengguna dan pola lokal. Mega-SDD, ECC dan VoltAgent merupakan referensi opsional. Jangan mewajibkan plugin atau hook vendor. |
+| Instalasi dan pembaruan | Instalasi harus bisa dilakukan tanpa `git clone`. Sediakan alur pembaruan tersendiri tanpa mengulang instalasi atau meminta pengguna memilih ulang target. |
 | Kualitas visual | Ikuti [kontrak preview](DESIGN.md) untuk permukaan visual. Pisahkan hasil tes teks, evaluasi agent nyata dan pemeriksaan render. |
